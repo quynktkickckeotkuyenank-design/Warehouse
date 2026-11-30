@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}
+<h1>Quản lý đơn hàng{% if st %} · {{ STATUSES[st] }}{% endif %}</h1>
+<p><a class="btn" href="/don-hang">Tất cả</a>{% for k,v in STATUSES.items() %}<a class="btn" href="/don-hang?st={{k}}">{{v}}</a>{% endfor %}<a class="btn mint" href="/don-hang/moi">+ Tiếp nhận đơn mới</a></p>
+<div class="panel"><table><tr><th>Mã đơn</th><th>Khách</th><th>Điện thoại</th><th>Nguồn</th><th>Số loại</th><th>Tổng SL</th><th>Nhận lúc</th><th>Phụ trách</th><th>Trạng thái</th></tr>
+{% for o in rows %}<tr><td><a href="/don-hang/{{o.id}}">{{o.code}}</a></td><td>{{o.customer or '—'}}</td><td>{{o.phone or '—'}}</td><td>{{o.source}}</td><td>{{o.items|length}}</td><td>{{o.total_qty}}</td><td>{{o.created_at.strftime('%d/%m %H:%M')}}</td><td>{{o.owner}}</td><td><span class="pill">{{STATUSES[o.status]}}</span></td></tr>
+{% else %}<tr><td colspan="9">Chưa có đơn hàng nào.</td></tr>{% endfor %}</table></div>{% endblock %}

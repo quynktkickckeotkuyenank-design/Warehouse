@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block body %}
+<h1>Kho hàng</h1>
+<p><a class="btn" href="/kho">Tất cả</a><a class="btn" href="/kho?loc=sap_het">Sắp hết hàng</a><a class="btn" href="/kho?loc=het">Hết hàng</a></p>
+<div class="panel"><table><tr><th>SKU</th><th>Tên sản phẩm</th><th>Nhóm</th><th>ĐVT</th><th>Vị trí (kệ / tầng / ngăn)</th><th>Tồn</th><th>Tối thiểu</th><th>Đang giữ</th></tr>
+{% for p in rows %}<tr><td>{{p.sku}}</td><td>{{p.name}}</td><td>{{p.group or '—'}}</td><td>{{p.unit or '—'}}</td><td>{{p.shelf or '—'}} / {{p.level or '—'}} / {{p.bin or '—'}}</td><td>{{p.stock}}</td><td>{{p.min_qty}}</td><td>{{p.reserved}}</td></tr>
+{% else %}<tr><td colspan="8">Chưa có sản phẩm. Khi đã khảo sát CSDL cũ, dữ liệu thật sẽ được nối vào đây (không tạo dữ liệu giả).</td></tr>{% endfor %}</table></div>
+{% if user.role in ('admin','kho') %}<h2>Thêm sản phẩm</h2><div class="panel"><form method="post" action="/kho/them"><div class="form2">
+<input name="sku" placeholder="Mã SKU" required><input name="name" placeholder="Tên sản phẩm" required><input name="group" placeholder="Nhóm hàng"><input name="unit" placeholder="Đơn vị tính">
+<input name="shelf" placeholder="Kệ"><input name="level" placeholder="Tầng"><input name="bin" placeholder="Ngăn"><input name="stock" type="number" min="0" placeholder="Tồn kho">
+<input name="min_qty" type="number" min="0" placeholder="Tối thiểu"><input name="max_qty" type="number" min="0" placeholder="Tối đa"></div><button class="mint">Lưu sản phẩm</button></form></div>{% endif %}{% if user.role in ('admin','kho') %}<h2>Nhập sản phẩm từ bảng tính (CSV)</h2><div class="panel"><p class="hint">Xuất Google Sheets sang CSV, cột cần có: Mã hàng, Tên mặt hàng, Nhóm hàng, Hàng/Kệ, Tầng, Vị trí trên tầng, Đơn vị. Mã đã có sẽ được giữ nguyên.</p>
+<form method="post" action="/kho/nhap-csv" enctype="multipart/form-data"><input type="file" name="file" accept=".csv" required><button class="mint">Nhập CSV</button></form>
+{% if user.role=='admin' %}<form method="post" action="/kho/nap-mau"><button>Nạp 18 mặt hàng mẫu (3 hàng × 2 tầng × 3 vị trí)</button></form>{% endif %}</div>{% endif %}
+{% endblock %}

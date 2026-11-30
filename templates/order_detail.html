@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block body %}
+<h1>Đơn {{o.code}} <span class="pill">{{STATUSES[o.status]}}</span></h1>
+<p class="hint">Nguồn: {{o.source}} · Nhận lúc {{o.created_at.strftime('%d/%m/%Y %H:%M')}} · Phụ trách: {{o.owner}}</p>
+{% if o.status not in ('cho_xac_nhan','huy') %}<a class="btn mint" href="/don-hang/{{o.id}}/lo-trinh">🧭 Lộ trình lấy hàng</a>{% endif %}
+<div class="panel"><table><tr><th>SKU</th><th>Sản phẩm</th><th>Số lượng</th></tr>{% for i in o.items %}<tr><td>{{i.sku}}</td><td>{{i.name}}</td><td>{{i.qty}}</td></tr>{% endfor %}</table></div>
+<h2>Thông tin giao hàng</h2><div class="panel"><form method="post" action="/don-hang/{{o.id}}/cap-nhat"><div class="form2">
+<input name="customer" value="{{o.customer or ''}}" placeholder="Tên người nhận"><input name="phone" value="{{o.phone or ''}}" placeholder="Số điện thoại"><input name="address" value="{{o.address or ''}}" placeholder="Địa chỉ"><input name="note" value="{{o.note or ''}}" placeholder="Ghi chú"></div><button>Lưu thông tin</button></form></div>
+{% if o.status == 'cho_xac_nhan' %}<h2>Xác nhận với khách</h2><div class="panel"><p class="hint">Gửi nội dung dưới đây cho khách (sao chép thủ công), chỉ bấm xác nhận khi khách trả lời rõ ràng.</p>
+<textarea id="msg" rows="6" readonly>Shop đã ghi nhận đơn hàng của bạn:
+{% for i in o.items %}- {{i.name}}: {{i.qty}}
+{% endfor %}
+Bạn vui lòng kiểm tra lại. Nếu thông tin chính xác, vui lòng trả lời ĐÚNG hoặc OK. Nếu cần thay đổi, hãy gửi nội dung cần chỉnh sửa.</textarea>
+<button type="button" onclick="navigator.clipboard.writeText(document.getElementById('msg').value);this.textContent='Đã sao chép'">Sao chép nội dung</button>
+<form method="post" action="/don-hang/{{o.id}}/xac-nhan" style="display:inline"><button class="mint">Khách đã xác nhận</button></form></div>{% endif %}
+{% if o.status not in ('hoan_thanh','huy') %}<h2>Thao tác khác</h2><div class="panel">
+<form method="post" action="/don-hang/{{o.id}}/tam-dung" style="display:inline"><button>Tạm dừng đơn</button></form>
+<form method="post" action="/don-hang/{{o.id}}/huy" onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn này?')"><input name="reason" placeholder="Lý do hủy (bắt buộc)"><button class="pink">Hủy đơn</button></form></div>{% endif %}
+<h2>Lịch sử</h2><div class="panel"><table>{% for l in o.logs %}<tr><td>{{l.at.strftime('%d/%m %H:%M')}}</td><td>{{l.by}}</td><td>{{l.action}}</td></tr>{% endfor %}</table></div>{% endblock %}

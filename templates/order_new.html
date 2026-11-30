@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block body %}
+<h1>Tiếp nhận đơn hàng</h1>
+<div class="panel"><h2 style="margin-top:0">Bước 1: Dán nội dung tin nhắn của khách</h2>
+<form method="post"><select name="source">{% for s in SOURCES %}<option {{'selected' if s==source}}>{{s}}</option>{% endfor %}</select>
+<textarea name="text" rows="4" placeholder="Ví dụ: Cho mình 5 gói sản phẩm A, 3 hộp sản phẩm B" required>{{text}}</textarea>
+<button>Phân tích bằng trợ lý</button></form></div>
+{% if rows is not none %}<div class="panel" style="margin-top:16px"><h2 style="margin-top:0">Bước 2: Kiểm tra và chỉnh sửa đơn nháp</h2>
+{% if not products %}<p class="warn">Kho chưa có sản phẩm nào, hãy thêm sản phẩm ở mục Kho hàng trước.</p>{% endif %}
+<form method="post" action="/don-hang/tao"><input type="hidden" name="source" value="{{source}}"><input type="hidden" name="raw_text" value="{{text}}">
+<table><tr><th>Nội dung gốc</th><th>Sản phẩm (SKU)</th><th>Số lượng</th></tr>
+{% for r in rows %}<tr><td>{{r.text}}{% if r.state=='trung' %}<div class="warn">Có nhiều sản phẩm giống nhau, vui lòng chọn đúng.</div>{% elif r.state=='khong_thay' %}<div class="warn">Không tìm thấy sản phẩm, vui lòng chọn thủ công.</div>{% endif %}{% if r.qty is none %}<div class="warn">Thiếu số lượng.</div>{% endif %}</td>
+<td><select name="sku"><option value="">— Bỏ qua dòng này / chưa chọn —</option>{% for p in products %}<option value="{{p.sku}}" {{'selected' if r.state=='ok' and r.cands[0].id==p.id}}>{{p.sku}} · {{p.name}}</option>{% endfor %}</select></td>
+<td><input name="qty" type="number" min="1" value="{{r.qty or ''}}"></td></tr>{% endfor %}</table>
+<h2>Thông tin giao hàng (bắt buộc đủ trước khi xác nhận đơn)</h2>
+<div class="form2"><input name="customer" placeholder="Tên người nhận"><input name="phone" placeholder="Số điện thoại"><input name="address" placeholder="Địa chỉ"><input name="note" placeholder="Ghi chú giao hàng"></div>
+<button class="mint">Tạo đơn (chờ khách xác nhận)</button></form></div>{% endif %}{% endblock %}
