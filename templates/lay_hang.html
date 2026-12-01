@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}
+<h1>Lấy hàng{% if pk %} · {{pk.name}}{% endif %}</h1>
+{% if pks %}<p>{% for p in pks %}<a class="btn" href="/lay-hang?picker={{p.id}}">{{p.code}}</a>{% endfor %}</p>{% endif %}
+{% if not pk %}<div class="panel">Tài khoản này chưa được gán là Picker.</div>{% endif %}
+{% for b,bp,ls in items %}<h2>{{b.code}} {% if b.status=='moi' %}<span class="pill">Chưa bắt đầu</span>{% else %}<span class="pill">Đang lấy</span>{% endif %}</h2>
+{% if b.status=='dang_lay' %}<p class="hint">Tiến độ: {{ ls|rejectattr('status','equalto','cho')|list|length }}/{{ls|length}}. Đi theo thứ tự từ trên xuống.</p>
+{% for l in ls %}<div class="sg" {% if l.status!='cho' %}style="opacity:.5"{% endif %}><b>{{l.seq}}. {{l.sku}} · {{l.name}}</b><small>Vị trí: {{ posof[l.sku] or '—' }} · Cần lấy: {{l.qty_need}}</small>
+{% if l.status=='cho' %}<form method="post"><input name="qty" type="number" min="0" max="{{l.qty_need}}" value="{{l.qty_need}}"><input name="note" placeholder="Lý do (bắt buộc nếu thiếu / sai vị trí)">
+<button class="mint" formaction="/lay-hang/{{l.id}}/da-lay">Xác nhận đã lấy</button><button formaction="/lay-hang/{{l.id}}/thieu">Báo thiếu hàng</button><button class="pink" formaction="/lay-hang/{{l.id}}/sai-vi-tri">Sai vị trí</button></form>
+{% else %}<small>Đã xác nhận: {{l.qty_picked}} · {{l.note or ''}}</small>{% endif %}</div>{% endfor %}
+{% else %}<p class="hint">Đợi quản lý bấm "Bắt đầu lấy hàng".</p>{% endif %}
+<a class="btn" href="/batch/{{b.id}}/lo-trinh">🧭 Xem lộ trình</a>{% else %}{% if pk %}<div class="panel">Hiện chưa có nhiệm vụ lấy hàng nào.</div>{% endif %}{% endfor %}{% endblock %}

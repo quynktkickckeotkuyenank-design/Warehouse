@@ -1,11 +1,14 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{% block title %}Quản lý kho và đơn hàng{% endblock %}</title>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap&subset=vietnamese" rel="stylesheet">
+<title>{% block title %}Squishy · Quản lý kho{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
-{% if user %}<header class="top"><b class="logo">🌸 Kho và Đơn hàng</b><nav>
-<a href="/">Tổng quan</a>
-{% if user.role in ('admin','tiep_nhan') %}<a href="/don-hang">Đơn hàng</a><a href="/don-hang/moi">Tiếp nhận đơn</a>{% endif %}
-{% if user.role in ('admin','tiep_nhan','kho') %}<a href="/kho">Kho hàng</a>{% endif %}
-<a href="/lo-trinh">Lộ trình lấy hàng</a>
-<a href="/dang-xuat">Đăng xuất ({{ user.username }} · {{ ROLES[user.role] }})</a></nav></header>{% endif %}
+{% if user %}{% set r=user.role %}<header class="top"><b class="logo">🤎 Squishy · Kho và Đơn hàng</b><nav>
+{% if r!='picker' %}<a href="/">Tổng quan</a>{% endif %}
+{% if r in ('admin','tiep_nhan') %}<a href="/don-hang">Đơn hàng</a><a href="/don-hang/moi">Tiếp nhận đơn</a>{% endif %}
+{% if r in ('admin','tiep_nhan','kho') %}<a href="/kho">Kho hàng</a>{% endif %}
+{% if r in ('admin','kho') %}<a href="/nhap-kho">Nhập kho</a><a href="/xuat-kho">Xuất kho</a><a href="/batch">Gom đơn</a><a href="/picker">Picker</a><a href="/goi-y">Gợi ý</a><a href="/bao-cao">Báo cáo</a>{% endif %}
+{% if r in ('admin','kho','picker') %}<a href="/lo-trinh">Lộ trình</a>{% endif %}
+{% if r in ('admin','picker') %}<a href="/lay-hang">Lấy hàng</a>{% endif %}
+{% if r=='admin' %}<a href="/tich-hop">Tích hợp</a>{% endif %}
+<a href="/dang-xuat">Đăng xuất ({{ user.username }})</a></nav></header>{% endif %}
 <main>{% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}{% block body %}{% endblock %}</main></body></html>

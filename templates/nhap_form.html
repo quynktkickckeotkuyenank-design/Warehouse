@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block body %}
+<h1>Lập phiếu nhập kho</h1><p><a class="btn" href="/nhap-kho/danh-sach">Danh sách phiếu nhập</a></p>
+<form method="post" class="panel" id="f"><input type="hidden" name="token" value="{{token}}">
+<div class="form2"><input name="supplier" placeholder="Nhà cung cấp" required><input type="date" name="received" id="rcv"><input name="note" placeholder="Ghi chú / số chứng từ"></div>
+<datalist id="skus">{% for k,v in info.items() %}<option value="{{k}}">{{v.name}}</option>{% endfor %}</datalist>
+<div id="rows"></div><button type="button" id="add">+ Thêm dòng</button>
+<p class="hint">Chọn mã SKU, hệ thống tự điền vị trí hiện tại. Sản phẩm mới chưa có vị trí sẽ được gợi ý ô trống gần cửa. Ngày nhập dùng để xếp lô theo FIFO.</p>
+<p><button name="action" value="luu">Lưu phiếu chờ nhập</button><button class="mint" name="action" value="xac_nhan">Xác nhận nhập kho</button></p></form>
+<script>const INFO={{ info|tojson }},SKU0={{ sku|tojson }},QTY0={{ qty|tojson }};</script>
+{% raw %}<script>
+const rows=document.getElementById("rows");document.getElementById("rcv").value=new Date().toISOString().slice(0,10);
+function addRow(s,q){const d=document.createElement("div");d.className="form2";d.style.cssText="border-bottom:1px dashed #d9c3a0;padding:6px 0";
+ d.innerHTML=`<input name="sku" list="skus" placeholder="Mã SKU" value="${s||""}"><input name="qty" type="number" min="1" placeholder="Số lượng" value="${q||""}"><input name="cost" placeholder="Đơn giá nhập"><input name="lot" placeholder="Mã lô (tự tạo nếu bỏ trống)"><input name="shelf" placeholder="Kệ (Hàng)"><input name="level" placeholder="Tầng"><input name="bin" placeholder="Ô / Vị trí"><input name="color" placeholder="Màu sắc"><input name="size" placeholder="Size"><span class="hint" style="grid-column:1/-1"></span>`;
+ const sk=d.querySelector("[name=sku]");const fill=()=>{const i=INFO[sk.value.trim()];const h=d.querySelector(".hint");if(!i){h.textContent=sk.value?"SKU chưa có trong kho":"";return}
+  const set=(n,v)=>{const e=d.querySelector(`[name=${n}]`);if(!e.value)e.value=v};set("shelf",i.shelf);set("level",i.level);set("bin",i.bin);set("cost",i.cost||"");set("color",i.color);set("size",i.size);
+  h.textContent=i.name+(i.sug?" · Gợi ý vị trí: "+i.sug:"")};
+ sk.onchange=fill;rows.appendChild(d);if(s)fill()}
+document.getElementById("add").onclick=()=>addRow();addRow(SKU0,QTY0);
+document.getElementById("f").onsubmit=e=>{if(e.target.dataset.s){e.preventDefault();return}e.target.dataset.s=1};
+</script>{% endraw %}{% endblock %}

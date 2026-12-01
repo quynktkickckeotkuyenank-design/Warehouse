@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}
+<h1>{{ title }} <span class="pill">{{ status }}</span></h1><p class="hint">{{ meta }}</p>
+<div class="panel"><table><tr>{% for h in heads %}<th>{{h}}</th>{% endfor %}</tr>{% for r in rows %}<tr>{% for c in r %}<td>{{c}}</td>{% endfor %}</tr>{% endfor %}</table></div>
+{% if action %}<form method="post" action="{{ action[0] }}"><button class="mint">{{ action[1] }}</button></form>{% endif %}
+<p><a class="btn" href="{{ back[0] }}">{{ back[1] }}</a></p>{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}
+<h1>Quản lý Picker</h1>
+<div class="panel"><table><tr><th>Mã</th><th>Tên</th><th>Tài khoản</th><th>Trạng thái</th><th>Việc đang chờ</th><th></th></tr>
+{% for p in ps %}<tr><td>{{p.code}}</td><td>{{p.name}}</td><td>{{p.username}}</td><td><span class="pill">{{ {'ranh':'Rảnh','dang_picking':'Đang Picking','tam_nghi':'Tạm nghỉ'}[p.status] }}</span></td><td>{{ load[p.id] }} vị trí</td>
+<td>{% if p.status!='dang_picking' %}<form method="post" action="/picker/{{p.id}}/trang-thai"><input type="hidden" name="status" value="{{ 'tam_nghi' if p.status=='ranh' else 'ranh' }}"><button>{{ 'Cho nghỉ' if p.status=='ranh' else 'Đánh dấu rảnh' }}</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6">Chưa có Picker nào.</td></tr>{% endfor %}</table></div>
+{% if user.role=='admin' %}<h2>Thêm Picker</h2><div class="panel"><form method="post" action="/picker/them"><div class="form2"><input name="name" placeholder="Tên nhân viên" required><input name="username" placeholder="Tên đăng nhập" required><input name="password" type="password" placeholder="Mật khẩu" required></div><button class="mint">Thêm Picker</button></form></div>{% endif %}{% endblock %}

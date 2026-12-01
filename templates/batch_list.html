@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}
+<h1>Gom đơn và Picking</h1>
+{% if ready %}<div class="warn2">✅ Có {{el|length}} đơn đủ điều kiện (≥ {{minn}} đơn), hệ thống đề xuất gom thành một Batch.</div>{% else %}<div class="warn2">Hiện có {{el|length}} đơn đủ điều kiện, chưa đạt mức tối thiểu {{minn}} đơn. Bạn vẫn có thể tự chọn đơn để tạo Batch thủ công.</div>{% endif %}
+<form method="post" action="/batch/tao" class="panel"><h2 style="margin-top:0">Đơn đủ điều kiện (đã xác nhận, chưa vào Batch)</h2>
+{% for o in el %}<label style="display:block"><input type="checkbox" name="orders" value="{{o.id}}" style="width:auto" {{'checked' if ready}}> {{o.code}} · {{o.customer or '—'}} · {{o.items|length}} loại · {{o.total_qty}} món</label>{% else %}<p class="hint">Chưa có đơn nào đủ điều kiện.</p>{% endfor %}
+<h2>Picker (đang rảnh, đã chọn sẵn đề xuất)</h2>
+{% for p in free %}<label style="display:block"><input type="checkbox" name="pickers" value="{{p.id}}" style="width:auto" {{'checked' if p.id in sug}}> {{p.code}} · {{p.name}}</label>{% else %}<p class="warn">Chưa có Picker rảnh. Thêm Picker ở mục Picker.</p>{% endfor %}
+<button class="mint">Tạo Batch và chia việc</button></form>
+{% if user.role=='admin' %}<form method="post" action="/batch/cau-hinh" class="panel" style="margin-top:12px">Số đơn tối thiểu để đề xuất gom: <input name="min" type="number" min="1" value="{{minn}}" style="width:90px"><button>Lưu</button></form>{% endif %}
+<h2>Các Batch gần đây</h2><div class="panel"><table><tr><th>Mã</th><th>Trạng thái</th><th>Số đơn</th><th>Tạo lúc</th></tr>
+{% for b,n in bs %}<tr><td><a href="/batch/{{b.id}}">{{b.code}}</a></td><td><span class="pill">{{ {'moi':'Mới tạo','dang_lay':'Đang lấy hàng','hoan_thanh_lay':'Hoàn thành lấy hàng','huy':'Đã hủy'}[b.status] }}</span></td><td>{{n}}</td><td>{{b.created_at.strftime('%d/%m %H:%M')}}</td></tr>{% else %}<tr><td colspan="4">Chưa có Batch.</td></tr>{% endfor %}</table></div>{% endblock %}

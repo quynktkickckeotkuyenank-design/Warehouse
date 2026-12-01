@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block body %}
+<h1>Lập phiếu xuất kho</h1><p><a class="btn" href="/xuat-kho/danh-sach">Danh sách phiếu xuất</a></p>
+<div class="panel"><h2 style="margin-top:0">Xuất theo đơn hàng</h2>
+<form method="get"><select name="order" onchange="this.form.submit()"><option value="">— Chọn đơn —</option>{% for o in orders %}<option value="{{o.id}}" {{ 'selected' if sel and sel.id==o.id }}>{{o.code}} · {{o.customer or 'chưa có tên'}} · {{STATUSES[o.status]}}</option>{% endfor %}</select></form>
+{% if sel %}{% set ns=namespace(m=0) %}<table><tr><th>SKU</th><th>Sản phẩm</th><th>Cần xuất</th><th>Lô được phân bổ (FIFO)</th></tr>
+{% for s,n,q,a,m in prev %}{% set ns.m=ns.m+m %}<tr><td>{{s}}</td><td>{{n}}</td><td>{{q}}</td><td>{{a}}{% if m %} <span class="warn">thiếu {{m}}</span>{% endif %}</td></tr>{% endfor %}</table>
+{% if ns.m %}<p class="warn">Tồn kho thực tế không đủ, không thể xuất đơn này.</p>{% else %}
+<form method="post" onsubmit="if(this.dataset.s){return false}this.dataset.s=1"><input type="hidden" name="token" value="{{token}}"><input type="hidden" name="order_id" value="{{sel.id}}"><input type="hidden" name="reason" value="ban_hang">
+<input name="note" placeholder="Ghi chú (nếu có)"><button class="mint">Xác nhận xuất kho</button></form>{% endif %}{% endif %}</div>
+<div class="panel" style="margin-top:14px"><h2 style="margin-top:0">Xuất thủ công (không theo đơn)</h2>
+<form method="post" onsubmit="if(this.dataset.s){return false}this.dataset.s=1"><input type="hidden" name="token" value="{{token}}">
+<select name="reason">{% for k,v in REASONS.items() if k!='ban_hang' %}<option value="{{k}}">{{v}}</option>{% endfor %}</select>
+<datalist id="skus">{% for p in products %}<option value="{{p.sku}}">{{p.name}} (khả dụng {{ (p.stock or 0)-(p.reserved or 0) }})</option>{% endfor %}</datalist>
+{% for i in range(3) %}<div class="form2"><input name="sku" list="skus" placeholder="Mã SKU"><input name="qty" type="number" min="1" placeholder="Số lượng"></div>{% endfor %}
+<input name="note" placeholder="Ghi chú"><button class="mint">Xác nhận xuất kho</button></form>
+<p class="hint">Không cho xuất vượt tồn khả dụng (tồn thực tế trừ hàng đã giữ cho đơn). Mỗi phiếu chỉ trừ kho một lần.</p></div>{% endblock %}

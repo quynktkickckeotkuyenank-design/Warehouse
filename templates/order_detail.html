@@ -12,7 +12,9 @@
 Bạn vui lòng kiểm tra lại. Nếu thông tin chính xác, vui lòng trả lời ĐÚNG hoặc OK. Nếu cần thay đổi, hãy gửi nội dung cần chỉnh sửa.</textarea>
 <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('msg').value);this.textContent='Đã sao chép'">Sao chép nội dung</button>
 <form method="post" action="/don-hang/{{o.id}}/xac-nhan" style="display:inline"><button class="mint">Khách đã xác nhận</button></form></div>{% endif %}
-{% if o.status not in ('hoan_thanh','huy') %}<h2>Thao tác khác</h2><div class="panel">
+{% if o.status=='da_xuat_kho' %}<form method="post" action="/don-hang/{{o.id}}/hoan-thanh" style="margin-top:10px"><button class="mint">Hoàn thành đơn (đã giao)</button></form>{% endif %}
+{% if o.status in ('da_xac_nhan','dang_dong_goi','cho_xuat_kho') and not o.batch_id %}<a class="btn" href="/xuat-kho?order={{o.id}}">Xuất kho đơn này</a>{% endif %}
+{% if o.status not in ('hoan_thanh','huy','da_xuat_kho') %}<h2>Thao tác khác</h2><div class="panel">
 <form method="post" action="/don-hang/{{o.id}}/tam-dung" style="display:inline"><button>Tạm dừng đơn</button></form>
 <form method="post" action="/don-hang/{{o.id}}/huy" onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn này?')"><input name="reason" placeholder="Lý do hủy (bắt buộc)"><button class="pink">Hủy đơn</button></form></div>{% endif %}
 <h2>Lịch sử</h2><div class="panel"><table>{% for l in o.logs %}<tr><td>{{l.at.strftime('%d/%m %H:%M')}}</td><td>{{l.by}}</td><td>{{l.action}}</td></tr>{% endfor %}</table></div>{% endblock %}

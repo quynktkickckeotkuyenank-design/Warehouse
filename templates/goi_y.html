@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}
+<h1>Gợi ý tự động</h1><p class="hint">Mọi gợi ý đều tính từ dữ liệu thật (lịch sử xuất bán, lô hàng, vị trí). Hệ thống không tự đổi tồn kho, chỉ khi bạn xác nhận phiếu.</p>
+{% for s in out %}<div class="sg"><span class="tag pill">{{s.t}}</span><b>{{s.title}}</b><small>{{s.why}}</small>{% if s.link %}<br><a class="btn mint" href="{{s.link}}">Tạo phiếu nhập từ gợi ý</a>{% endif %}</div>
+{% else %}<div class="panel">Chưa có gợi ý. Cần thêm sản phẩm, mức tối thiểu và lịch sử bán để hệ thống tính.</div>{% endfor %}
+{% if user.role=='admin' %}<form method="post" action="/goi-y/cau-hinh" class="panel" style="margin-top:12px">Số ngày muốn đủ hàng khi gợi ý nhập: <input name="cover" type="number" min="1" value="{{cover}}" style="width:90px"><button>Lưu</button></form>{% endif %}{% endblock %}

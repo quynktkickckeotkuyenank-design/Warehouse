@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block body %}
 <style>
 .leg span{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;margin:2px;color:#4a3b3b}
-#wrap{border-radius:24px;overflow:hidden;box-shadow:0 4px 14px rgba(120,80,60,.15);background:#fff8ee;position:relative}
+#wrap{border-radius:24px;overflow:hidden;box-shadow:0 4px 14px rgba(90,60,30,.15);background:#faf3e7;position:relative}.fixed .selui{display:none}
 #cv{display:block;touch-action:none;cursor:grab}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:10px 0}
 .c{border-radius:22px;padding:12px;background:var(--lav);font-size:13px;border-left:8px solid transparent}.c.best{background:var(--mint)}.c b{display:block;font-size:14px}
@@ -17,20 +17,20 @@
 <div class="leg" id="leg"></div>
 <div id="wrap"><canvas id="cv"></canvas></div>
 <p><button id="vTop">Nhìn từ trên</button><button id="vReset">Đặt lại góc nhìn</button><button id="zi">＋ Phóng to</button><button id="zo">－ Thu nhỏ</button><button id="rl">⟲ Xoay</button><button id="rr">⟳ Xoay</button></p>
-<h2>Chọn món cần lấy</h2><div class="panel"><div class="chips" id="pick"></div></div>
+<div class="selui"><h2>Chọn món cần lấy</h2><div class="panel"><div class="chips" id="pick"></div></div>
 <p>Số picker: <select id="np" style="width:auto"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
 <button class="mint" id="bCalc">Tính lộ trình và phân công</button>{% if not pre %}<button id="bRand">Chọn ngẫu nhiên 6 món</button>{% endif %}<button class="pink" id="bClear">Bỏ chọn</button></p>
-<div id="warn"></div><div class="cards" id="res"></div>
+</div><div id="warn"></div><div class="cards" id="res"></div>
 <div id="ctl" style="display:none"><h2>Hoạt ảnh lộ trình</h2>
 <button id="bPlay" class="mint">▶ Phát</button><button id="bPause">⏸ Tạm dừng</button><button id="bReset" class="pink">↺ Đặt lại</button>
 <select id="spd" style="width:auto"><option value="1">Tốc độ ×1</option><option value="2">×2</option><option value="4">×4</option></select>
 <span id="prog" class="hint"></span><div id="lists"></div></div>
 <p class="hint">Giả định: đi bộ 1,2 m/giây, mỗi lần lấy 15 giây (+10 giây nếu ở tầng 2); kích thước kệ và lối đi là mô phỏng. Phân công chia các món theo vùng kệ cho từng picker, mỗi picker đi theo thứ tự ghé tốt nhất tìm được (so giữa hai cách tính), không khẳng định tối ưu tuyệt đối.</p>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>const D={{ items|tojson }},Q={{ qtys|tojson }},PRE={{ pre|tojson }};</script>
+<script>const D={{ items|tojson }},Q={{ qtys|tojson }},PRE={{ pre|tojson }},FIXED={{ fixed|default([])|tojson }};</script>
 {% raw %}<script>
 const $=id=>document.getElementById(id);
-const PAL=["#ffcfae","#c9f0d2","#cfe8f7","#e8cdee","#e3e0dc","#fff0b8","#ffd9e2"],PC=["#ff6b3d","#8b5cf6","#16a34a","#e11d8f","#d4a017"];
+const PAL=["#e8cfae","#d5dcb8","#dccdb9","#e7c8b5","#d9d2c3","#f0e1b6","#e3cdb0"],PC=["#ff6b3d","#8b5cf6","#16a34a","#e11d8f","#d4a017"];
 const nr=Math.max(...D.map(d=>d.row)),nt=Math.max(...D.map(d=>d.tier)),nb=Math.max(...D.map(d=>d.bin));
 const P0=4,YT=.8,YB=2+nb*1.4+.8,SP=1.2,XM=(nr-1)*P0,RH=nt*1.1+.3,SI={x:0,z:YB+1.2},SO={x:XM,z:YT-1.2};
 const grps=[...new Set(D.map(d=>d.grp))],col=g=>PAL[grps.indexOf(g)%PAL.length];
@@ -51,15 +51,15 @@ function paint(d,st){const lam=d.mats.filter((m,k)=>[0,3,4,5].includes(k));const
  d.mats[1].color.set(dn?"#aaf0c8":"#ffffff");d.mats[2].color.set(dn?"#aaf0c8":"#ffffff");d.edge.visible=on}
 function initScene(){
  try{R=new THREE.WebGLRenderer({canvas:$("cv"),antialias:true})}catch(e){$("wrap").innerHTML='<p style="padding:20px">Trình duyệt không hỗ trợ 3D (WebGL).</p>';return false}
- scene=new THREE.Scene();scene.background=new THREE.Color(0xfff8ee);camera=new THREE.PerspectiveCamera(45,1.3,.1,500);
+ scene=new THREE.Scene();scene.background=new THREE.Color(0xfaf3e7);camera=new THREE.PerspectiveCamera(45,1.3,.1,500);
  scene.add(new THREE.AmbientLight(0xffffff,.85));const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(10,25,15);scene.add(dl);
- const fl=new THREE.Mesh(new THREE.PlaneGeometry(XM+14,YB+8),new THREE.MeshLambertMaterial({color:0xf6ead8}));fl.rotation.x=-Math.PI/2;fl.position.set(XM/2+1,0,YB/2+1);scene.add(fl);
- const strip=(w,l,x,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,l),new THREE.MeshBasicMaterial({color:0xfbe3c6}));m.rotation.x=-Math.PI/2;m.position.set(x,.01,z);scene.add(m)};
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(XM+14,YB+8),new THREE.MeshLambertMaterial({color:0xeadcc6}));fl.rotation.x=-Math.PI/2;fl.position.set(XM/2+1,0,YB/2+1);scene.add(fl);
+ const strip=(w,l,x,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,l),new THREE.MeshBasicMaterial({color:0xf3e6cf}));m.rotation.x=-Math.PI/2;m.position.set(x,.01,z);scene.add(m)};
  for(let r=0;r<nr;r++)strip(1.2,YB-YT,r*P0,(YT+YB)/2);strip(XM+1.2,1.2,XM/2,YT);strip(XM+1.2,1.2,XM/2,YB);
  strip(1.2,SI.z-YB,SI.x,(SI.z+YB)/2);strip(1.2,YT-SO.z,SO.x,(YT+SO.z)/2);
  [[SI,"#ff8a5c","Cửa vào"],[SO,"#34c38f","Cửa ra"]].forEach(([s,c,n])=>{const d=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.05,24),new THREE.MeshBasicMaterial({color:c}));d.position.set(s.x,.03,s.z);scene.add(d);
   const l=sprite(textTex(n,"#4a3b3b"),2.2,.6);l.position.set(s.x+(s===SI?1.6:-1.6),.6,s.z);scene.add(l)});
- const zA=1.9,zB=2+nb*1.4,zc=(zA+zB)/2,wood=new THREE.MeshLambertMaterial({color:0xd9b99b});
+ const zA=1.9,zB=2+nb*1.4,zc=(zA+zB)/2,wood=new THREE.MeshLambertMaterial({color:0xb08968});
  for(let r=0;r<nr;r++){const x0=r*P0+.55,x1=r*P0+1.65;
   [[x0,zA],[x1,zA],[x0,zB],[x1,zB]].forEach(([x,z])=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.08,RH,.08),wood);p.position.set(x,RH/2,z);scene.add(p)});
   for(let t=0;t<=nt;t++){const b=new THREE.Mesh(new THREE.BoxGeometry(1.1,.06,zB-zA),wood);b.position.set(r*P0+1.1,.12+t*1.1,zc);scene.add(b)}
@@ -103,14 +103,15 @@ function twoOpt(o){let best=[...o],imp=true;while(imp){imp=false;for(let i=0;i<b
 function plan(ids){const a=nn(ids),b=twoOpt(a);return dist(b)<dist(a)-1e-9?{o:b,alg:"Láng giềng gần nhất + 2-opt"}:{o:a,alg:"Láng giềng gần nhất"}}
 const secs=(d,o)=>d/SP+o.length*15+o.filter(i=>D[i].tier==2).length*10;
 const fmt=s=>Math.floor(s/60)+" phút "+Math.round(s%60)+" giây";
-function mk(ids,j){const t0=performance.now(),{o,alg}=plan(ids),P=tour(o),cum=[0];for(let k=1;k<P.length;k++)cum.push(cum[k-1]+Math.abs(P[k].x-P[k-1].x)+Math.abs(P[k].z-P[k-1].z));
+function mk(ids,j){const r=plan(ids);return mkO(r.o,j,r.alg,null,performance.now())}
+function mkO(o,j,alg,name,t0){const P=tour(o),cum=[0];for(let k=1;k<P.length;k++)cum.push(cum[k-1]+Math.abs(P[k].x-P[k-1].x)+Math.abs(P[k].z-P[k-1].z));
  let c=SI,r0=0;const stopD=o.map(i=>{r0+=len(seg(c,pt(i)));c=pt(i);return r0});const total=cum[cum.length-1];
- return{j,o,alg,P,cum,total,stopD,tm:secs(total,o),ms:performance.now()-t0}}
+ return{j,o,alg,P,cum,total,stopD,tm:secs(total,o),ms:performance.now()-t0,nm:name||"Picker "+(j+1)}}
 $("bCalc").onclick=()=>{const ids=[...sel];if(!ids.length){alert("Hãy chọn ít nhất 1 món.");return}
  const k=Math.min(+$("np").value,ids.length),srt=[...ids].sort((a,b)=>D[a].row-D[b].row||D[a].bin-D[b].bin||D[a].tier-D[b].tier),sz=Math.ceil(srt.length/k);
  pk=[];for(let j=0;j<k;j++){const ch=srt.slice(j*sz,(j+1)*sz);if(ch.length)pk.push(mk(ch,j))}
  const one=k>1?mk(ids,0):null,mx=Math.max(...pk.map(p=>p.tm)),better=!one||mx<one.tm;
- let h=pk.map(p=>`<div class="c" style="border-left-color:${PC[p.j]}"><b>Picker ${p.j+1}</b>Số vị trí phải ghé: ${p.o.length}<br>Quãng đường: ${p.total.toFixed(1)} m<br>Thời gian dự kiến: ${fmt(p.tm)}<br>Cách tính: ${p.alg}<br>Thời gian tính: ${p.ms.toFixed(2)} ms</div>`).join("");
+ let h=pk.map(p=>`<div class="c" style="border-left-color:${PC[p.j]}"><b>${p.nm}</b>Số vị trí phải ghé: ${p.o.length}<br>Quãng đường: ${p.total.toFixed(1)} m<br>Thời gian dự kiến: ${fmt(p.tm)}<br>Cách tính: ${p.alg}<br>Thời gian tính: ${p.ms.toFixed(2)} ms</div>`).join("");
  if(one)h+=`<div class="c best"><span class="tag">${better?"PHƯƠNG ÁN ĐƯỢC ĐỀ XUẤT":"SO SÁNH"}</span><b>${pk.length} picker so với 1 picker</b>Hoàn thành sau: ${fmt(mx)} (người lâu nhất)<br>1 picker làm một mình: ${fmt(one.tm)}<br>${better?"Chia việc nhanh hơn "+Math.round((1-mx/one.tm)*100)+"%":"Chia việc không nhanh hơn, nên dùng 1 picker"}</div>`;
  $("res").innerHTML=h;
  const rowsOf=p=>new Set(p.o.map(i=>D[i].row)),w=[];
@@ -128,9 +129,9 @@ function build(){clear();T=0;run=false;const up=new THREE.Vector3(0,1,0);
    const lit=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:c}));grp.add(lit);p.segs.push({a,dx,dz,hz,l,lit,k});
    for(let s=.8;s<l;s+=1.6){const m=new THREE.Mesh(new THREE.ConeGeometry(.17,.42,10),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.35}));
     m.position.set(a.x+dx*s,.22,a.z+dz*s);m.quaternion.setFromUnitVectors(up,new THREE.Vector3(dx,0,dz));grp.add(m);p.arrows.push({m,d:p.cum[k-1]+s})}}
-  p.w=sprite(walkerTex(PC[p.j]),1,1.25);grp.add(p.w);p.t=sprite(textTex("Picker "+(p.j+1),PC[p.j]),1.8,.45);grp.add(p.t);
+  p.w=sprite(walkerTex(PC[p.j]),1,1.25);grp.add(p.w);p.t=sprite(textTex(p.nm,PC[p.j]),1.8,.45);grp.add(p.t);
   p.o.forEach(i=>paint(D[i],"sel"))});
- $("lists").innerHTML=pk.map(p=>`<div class="panel" style="margin-top:8px;border-left:8px solid ${PC[p.j]}"><b>Picker ${p.j+1}</b><table><tr><th>Thứ tự</th><th>Mã</th><th>Tên</th><th>Vị trí</th><th>SL</th></tr>`+p.o.map((i,k)=>`<tr id="r${p.j}_${i}"><td>${k+1}</td><td>${D[i].sku}</td><td>${D[i].name}</td><td>Hàng ${D[i].row} · Tầng ${D[i].tier} · Ô ${D[i].bin}</td><td>${Q[D[i].sku]||"—"}</td></tr>`).join("")+`</table></div>`).join("");
+ $("lists").innerHTML=pk.map(p=>`<div class="panel" style="margin-top:8px;border-left:8px solid ${PC[p.j]}"><b>${p.nm}</b><table><tr><th>Thứ tự</th><th>Mã</th><th>Tên</th><th>Vị trí</th><th>SL</th></tr>`+p.o.map((i,k)=>`<tr id="r${p.j}_${i}"><td>${k+1}</td><td>${D[i].sku}</td><td>${D[i].name}</td><td>Hàng ${D[i].row} · Tầng ${D[i].tier} · Ô ${D[i].bin}</td><td>${Q[D[i].sku]||"—"}</td></tr>`).join("")+`</table></div>`).join("");
  $("ctl").style.display="block";frame()}
 function at(p,d){for(let k=1;k<p.cum.length;k++)if(d<=p.cum[k]){const f=(d-p.cum[k-1])/((p.cum[k]-p.cum[k-1])||1);return{x:p.P[k-1].x+(p.P[k].x-p.P[k-1].x)*f,z:p.P[k-1].z+(p.P[k].z-p.P[k-1].z)*f}}return{x:SO.x,z:SO.z}}
 function frame(){let allDone=true,txt=[];
@@ -140,12 +141,16 @@ function frame(){let allDone=true,txt=[];
   p.arrows.forEach(a=>a.m.material.opacity=d>=a.d?1:.35);
   const q=at(p,d),b=Math.sin(performance.now()/110)*.05;p.w.position.set(q.x,.65+b,q.z);p.t.position.set(q.x,1.55+b,q.z);
   let n=0;p.o.forEach((i,k)=>{const dn=d>0&&d>=p.stopD[k]-1e-6;if(dn)n++;paint(D[i],dn?"done":"sel");const r=$(`r${p.j}_${i}`);if(r)r.style.opacity=dn?.45:1});
-  txt.push(`Picker ${p.j+1}: ${n}/${p.o.length}`)});
+  txt.push(`${p.nm}: ${n}/${p.o.length}`)});
  $("prog").textContent=" "+txt.join(" · ")+(allDone&&pk.length?" · Tất cả đã hoàn thành":"")}
 $("bPlay").onclick=()=>{if(!pk.length)return;if(T>=Math.max(...pk.map(p=>p.total)))T=0;run=true};
 $("bPause").onclick=()=>{run=false};$("bReset").onclick=()=>{run=false;T=0;if(pk.length)frame()};
 function loop(t){const dt=Math.min(.1,(t-last)/1000);last=t;
  if(run&&pk.length){T+=dt*3*(+$("spd").value);if(T>=Math.max(...pk.map(p=>p.total)))run=false}
  if(pk.length)frame();R.render(scene,camera);requestAnimationFrame(loop)}
-if(initScene()){PRE.forEach(s=>{const d=D.find(x=>x.sku===s);if(d)toggle(d.i,true)});if(PRE.length)$("bCalc").click();requestAnimationFrame(loop)}
+function useFixed(){document.body.classList.add("fixed");const idx={};D.forEach(d=>idx[d.sku]=d.i);
+ pk=FIXED.map(f=>mkO(f.order.map(s=>idx[s]).filter(v=>v!==undefined),f.j,"Lộ trình đã lưu của Batch",f.name));
+ pk.forEach(p=>p.o.forEach(i=>toggle(i,true)));
+ $("res").innerHTML=pk.map(p=>`<div class="c" style="border-left-color:${PC[p.j%5]}"><b>${p.nm}</b>Số vị trí: ${p.o.length}<br>Quãng đường: ${p.total.toFixed(1)} m<br>Thời gian đi và lấy (ước tính): ${fmt(p.tm)}</div>`).join("");build()}
+if(initScene()){if(FIXED.length){useFixed();requestAnimationFrame(loop)}else{PRE.forEach(s=>{const d=D.find(x=>x.sku===s);if(d)toggle(d.i,true)});if(PRE.length)$("bCalc").click();requestAnimationFrame(loop)}}
 </script>{% endraw %}{% endif %}{% endblock %}

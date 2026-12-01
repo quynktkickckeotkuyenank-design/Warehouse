@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}
+{% set SN={'cho':'Chưa lấy','da_lay':'Đã lấy','thieu':'Thiếu','sai_vi_tri':'Sai vị trí'} %}
+<h1>{{b.code}} <span class="pill">{{ {'moi':'Mới tạo','dang_lay':'Đang lấy hàng','hoan_thanh_lay':'Hoàn thành lấy hàng','huy':'Đã hủy'}[b.status] }}</span></h1>
+<div class="grid"><div class="card lav"><b>{{orders|length}}</b><span>Số đơn</span></div><div class="card peach"><b>{{nsku}}</b><span>Tổng SKU cần lấy</span></div><div class="card yellow"><b>{{nqty}}</b><span>Tổng số lượng</span></div><div class="card mint"><b>{{rows|length}}</b><span>Picker được phân công</span></div></div>
+<p>{% if b.status!='huy' %}<a class="btn mint" href="/batch/{{b.id}}/lo-trinh">🧭 Xem lộ trình 3D</a>{% endif %}
+{% if b.status=='moi' %}<form method="post" action="/batch/{{b.id}}/bat-dau" style="display:inline"><button class="mint">Bắt đầu lấy hàng</button></form><form method="post" action="/batch/{{b.id}}/huy" style="display:inline" onsubmit="return confirm('Hủy Batch này?')"><button class="pink">Hủy Batch</button></form>{% endif %}</p>
+<h2>Bảng phân công</h2><div class="panel"><table><tr><th>Picker</th><th>Đơn liên quan</th><th>Số SKU</th><th>Số lượng</th><th>Quãng đường</th><th>Dự kiến</th><th>Trạng thái</th></tr>
+{% for r in rows %}<tr><td>{{r.pk.code}} · {{r.pk.name}}</td><td>{{ r.codes|join(', ') }}</td><td>{{ r.ls|length }}</td><td>{{r.qty}}</td><td>{{ '%.1f'|format(r.bp.distance) }} m</td><td>{{ (r.bp.est_sec/60)|round(1) }} phút</td><td>{{ {'cho':'Chưa bắt đầu','dang_lay':'Đang lấy','xong':'Xong'}[r.bp.status] }} ({{r.done}}/{{r.ls|length}})</td></tr>{% endfor %}</table></div>
+{% for r in rows %}<h2>{{r.pk.name}}: thứ tự lấy</h2><div class="panel"><table><tr><th>#</th><th>SKU</th><th>Tên</th><th>Cần lấy</th><th>Đã lấy</th><th>Tình trạng</th><th>Ghi chú</th></tr>
+{% for l in r.ls %}<tr><td>{{l.seq}}</td><td>{{l.sku}}</td><td>{{l.name}}</td><td>{{l.qty_need}}</td><td>{{ l.qty_picked if l.qty_picked is not none else '—' }}</td><td>{{ SN[l.status] }}</td><td>{{l.note or ''}}</td></tr>{% endfor %}</table>
+{% if b.status=='moi' %}<form method="post" action="/batch/{{b.id}}/doi-picker"><input type="hidden" name="from" value="{{r.pk.id}}"><select name="to" style="width:auto">{% for p in free %}<option value="{{p.id}}">{{p.code}} · {{p.name}}</option>{% endfor %}</select><button>Đổi người phụ trách</button></form>{% endif %}</div>{% endfor %}
+<h2>Đơn trong Batch</h2><div class="panel">{% for o in orders %}<a href="/don-hang/{{o.id}}">{{o.code}}</a> · {{STATUSES[o.status]}}<br>{% endfor %}</div>{% endblock %}

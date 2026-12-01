@@ -2,6 +2,7 @@
 <h1>Bảng điều khiển tổng quan</h1>
 <p class="hint">Số liệu lấy trực tiếp từ dữ liệu thật. Bấm vào thẻ để xem danh sách chi tiết.</p>
 <h2>Đơn hàng</h2><div class="grid">{% for l,v,h,t in orders %}<a class="card {{t}}" href="{{h}}"><b>{{v}}</b><span>{{l}}</span></a>{% endfor %}</div>
+{% if pick_cards %}<h2>Gom đơn và lấy hàng</h2><div class="grid">{% for l,v,h,t in pick_cards %}<a class="card {{t}}" href="{{h}}"><b>{{v}}</b><span>{{l}}</span></a>{% endfor %}</div>{% endif %}
 <h2>Kho hàng</h2><div class="grid">{% for l,v,h,t in kho %}<a class="card {{t}}" href="{{h}}"><b>{{v}}</b><span>{{l}}</span></a>{% endfor %}</div>
 <p class="hint">Hàng gần hết hạn, giá trị tồn kho và hiệu suất nhân viên sẽ có khi hoàn thiện quản lý theo lô (giai đoạn 3) và lấy hàng (giai đoạn 4).</p>
 <h2>Phân bổ đơn hàng theo trạng thái</h2>

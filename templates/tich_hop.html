@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block body %}
+<h1>Tích hợp và mở rộng</h1>
+<h2>Zalo Bot (trả lời đơn tự động)</h2><div class="panel">
+<p>Mã bot: <b>{{ 'đã đặt' if zalo_tok else 'CHƯA đặt' }}</b> (ZALO_BOT_TOKEN) · Khóa webhook: <b>{{ 'đã đặt' if zalo_sec else 'CHƯA đặt' }}</b> (ZALO_WEBHOOK_SECRET)</p>
+<p class="hint">Địa chỉ webhook để dán vào Zalo Bot: <b>{{hook}}</b></p>
+<form method="post" action="/tich-hop/zalo/kiem-tra" style="display:inline"><button>Kiểm tra bot</button></form><form method="post" action="/tich-hop/zalo/dang-ky" style="display:inline"><button class="mint">Đăng ký webhook</button></form>
+<p class="hint">Bot nhận tin khách, tách sản phẩm và số lượng, tạo đơn nháp, gửi lại nội dung xác nhận, hỏi tên, SĐT, địa chỉ rồi tạo đơn chính thức. Nếu máy chủ không gửi được tin trả lời (tài khoản PythonAnywhere miễn phí chặn một số trang), đơn vẫn được tạo và lỗi hiện ở nhật ký bên dưới.</p></div>
+<h2>AppSheet</h2><div class="panel"><p>Khóa truy cập: <b>{{ 'đã đặt' if as_key else 'CHƯA đặt' }}</b> (APPSHEET_ACCESS_KEY)</p>
+<form method="post" action="/tich-hop/appsheet/luu"><div class="form2"><input name="as_app_id" placeholder="App ID" value="{{s.as_app_id}}"><input name="as_table" placeholder="Tên bảng đơn hàng" value="{{s.as_table}}">
+<input name="as_c_code" placeholder="Cột mã đơn" value="{{s.as_c_code}}"><input name="as_c_cust" placeholder="Cột khách" value="{{s.as_c_cust}}"><input name="as_c_phone" placeholder="Cột SĐT" value="{{s.as_c_phone}}"><input name="as_c_addr" placeholder="Cột địa chỉ" value="{{s.as_c_addr}}"><input name="as_c_sku" placeholder="Cột SKU" value="{{s.as_c_sku}}"><input name="as_c_qty" placeholder="Cột số lượng" value="{{s.as_c_qty}}"></div>
+<button>Lưu cấu hình</button></form><form method="post" action="/tich-hop/appsheet/dong-bo"><button class="mint">Đồng bộ đơn từ AppSheet</button></form>
+<p class="hint">Mỗi hàng của bảng là một dòng sản phẩm, các hàng cùng mã đơn gộp thành một đơn. Mã đơn đã nhập sẽ không tạo lại.</p></div>
+<h2>Kết nối khác (để dành)</h2><div class="panel"><table><tr><th>Tên</th><th>Loại</th><th>Ghi chú</th><th>Địa chỉ nhận dữ liệu</th></tr>{% for i in ints %}<tr><td>{{i.name}}</td><td>{{i.kind}}</td><td>{{i.note}}</td><td>/hook/{{i.name}}</td></tr>{% else %}<tr><td colspan="4">Chưa có.</td></tr>{% endfor %}</table>
+<form method="post" action="/tich-hop/them"><div class="form2"><input name="name" placeholder="Tên (chữ thường, vd shopee)" required><input name="kind" placeholder="Loại (vd sàn TMĐT)"><input name="note" placeholder="Ghi chú"></div><button>Thêm kết nối</button></form>
+<p class="hint">Nơi nhận dữ liệu cần header X-Hook-Secret trùng biến môi trường HOOK_TÊN_SECRET (viết hoa). Dữ liệu nhận về được lưu vào nhật ký để sau này xử lý.</p></div>
+<h2>Nhật ký</h2><div class="panel"><table>{% for l in logs %}<tr><td>{{l.at.strftime('%d/%m %H:%M')}}</td><td>{{l.kind}}</td><td>{{ '✔' if l.ok else '✖' }}</td><td>{{l.detail}}</td></tr>{% else %}<tr><td>Chưa có.</td></tr>{% endfor %}</table></div>{% endblock %}
