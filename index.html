@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Warehouse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--bg:#f0f9ff;--card:#fff;--ink:#0f2942;--mut:#64809a;--line:#dbeafe;--pri:#0ea5e9;--pri2:#6366f1;--ok:#10b981;--warn:#f59e0b;--bad:#f43f5e;--vio:#8b5cf6;--sun:#fde047;--r:16px}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+#app{display:flex;height:100%}
+/* sidebar */
+#side{width:236px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 12px;gap:4px;flex:none}
+.logo{display:flex;align-items:center;gap:10px;padding:6px 10px 16px;font-weight:800;font-size:18px}
+.logo i{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#06b6d4,#6366f1);display:grid;place-items:center;font-style:normal;font-size:20px}
+.logo small{display:block;font-weight:500;font-size:11px;color:var(--mut)}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;cursor:pointer;font-weight:600;color:#38546e;border:0;background:none;text-align:left;width:100%;position:relative}
+.nav:hover{background:#f0f9ff}.nav.on{background:linear-gradient(135deg,#e0f2fe,#e0e7ff);color:#1d4ed8}
+.nav .ic{font-size:19px;width:26px;text-align:center}
+.badge{margin-left:auto;background:var(--bad);color:#fff;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:700}
+.me{margin-top:auto;padding:12px;border-radius:12px;background:#f8fafc;font-size:12px;color:var(--mut)}
+.me b{color:var(--ink);display:block;font-size:13px}
+/* main */
+#main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;padding:14px 22px;background:#fff;border-bottom:1px solid var(--line)}
+.top h1{font-size:20px;margin:0;flex:1}
+#page{flex:1;overflow:auto;padding:20px 22px 40px}
+.pill{padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;background:#e0f2fe;color:#0369a1}
+.pill.ok{background:#d1fae5;color:#047857}.pill.bad{background:#ffe4e6;color:#be123c}
+/* ui */
+.card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:0 2px 10px rgba(14,165,233,.08);border:1px solid #e8f3ff}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.btn{border:0;border-radius:12px;padding:9px 14px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#06b6d4,#3b82f6);color:#fff}
+.btn.sec{background:#e0f2fe;color:#0369a1}.btn.ok{background:linear-gradient(135deg,#34d399,#10b981)}.btn.bad{background:linear-gradient(135deg,#fb7185,#f43f5e)}.btn.sun{background:var(--sun);color:#713f12}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:10px}.btn:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri)}
+label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:10px 0 4px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:none}.grow{flex:1!important;min-width:120px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 13px;font-weight:600;cursor:pointer;font-size:13px}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.st{display:inline-block;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:800;letter-spacing:.2px}
+.s-nhap{background:#e0e7ff;color:#4338ca}.s-can_xu_ly{background:#ffe4e6;color:#be123c;animation:pulse 1.6s infinite}.s-moi{background:#dbeafe;color:#1d4ed8}
+.s-da_nhan{background:#cffafe;color:#0e7490}.s-da_duyet{background:#ede9fe;color:#6d28d9}.s-dang_lay{background:#fef3c7;color:#b45309}
+.s-cho_xuat{background:#fce7f3;color:#be185d}.s-thieu_hang{background:#ffedd5;color:#c2410c}.s-da_xuat{background:#d1fae5;color:#047857}.s-huy{background:#f1f5f9;color:#64748b}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(244,63,94,.2)}}
+.ocard{display:flex;flex-direction:column;gap:8px}.ocard h3{margin:0;font-size:15px}
+.mut{color:var(--mut)}.small{font-size:12px}.b{font-weight:700}
+table{width:100%;border-collapse:collapse}th,td{padding:8px 6px;text-align:left;border-bottom:1px solid #eef6ff;font-size:13px}th{color:var(--mut);font-size:12px}
+.kpi{padding:14px;border-radius:14px;color:#fff;position:relative;overflow:hidden}
+.kpi .v{font-size:26px;font-weight:800}.kpi .t{font-size:12px;opacity:.92;font-weight:600}
+.c1{background:linear-gradient(135deg,#06b6d4,#3b82f6)}.c2{background:linear-gradient(135deg,#a78bfa,#6366f1)}.c3{background:linear-gradient(135deg,#34d399,#10b981)}
+.c4{background:linear-gradient(135deg,#fbbf24,#f59e0b)}.c5{background:linear-gradient(135deg,#fb7185,#f43f5e)}.c6{background:linear-gradient(135deg,#f472b6,#ec4899)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:8px}.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;color:var(--mut)}
+.bars span{width:100%;border-radius:6px 6px 0 0;min-height:2px}
+.modal{position:fixed;inset:0;background:rgba(15,41,66,.45);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+.modal.on{display:flex}.modal .box{background:#fff;border-radius:20px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:20px}
+.alert{border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600}.alert.bad{background:#ffe4e6;color:#9f1239}.alert.ok{background:#d1fae5;color:#065f46}.alert.warn{background:#fef3c7;color:#92400e}
+#toasts{position:fixed;right:16px;top:16px;display:flex;flex-direction:column;gap:8px;z-index:99}
+.toast{background:#fff;border-left:5px solid var(--pri);box-shadow:0 8px 24px rgba(15,41,66,.18);border-radius:12px;padding:10px 14px;max-width:320px;font-size:13px;cursor:pointer}
+/* chat */
+.chatwrap{display:grid;grid-template-columns:260px 1fr 270px;gap:14px;height:calc(100vh - 118px)}
+.clist{overflow:auto;padding:8px}.citem{padding:10px;border-radius:12px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.citem:hover,.citem.on{background:#e0f2fe}.av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#fbbf24,#f472b6);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.citem .n{font-weight:700}.citem .l{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.conv{display:flex;flex-direction:column;padding:0;overflow:hidden}.msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#f8fcff}
+.bub{max-width:78%;padding:9px 13px;border-radius:16px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
+.in{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}.out{align-self:flex-end;background:linear-gradient(135deg,#06b6d4,#3b82f6);color:#fff;border-bottom-right-radius:4px}
+.meta{font-size:10px;opacity:.7;margin-top:4px;display:flex;gap:8px}.ai{margin-top:8px;border-radius:12px;padding:8px 10px;font-size:12px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}
+.ai.flag{background:#fff1f2;border-color:#fda4af;color:#9f1239}
+.send{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:#fff}
+/* route */
+.rmap{width:100%;background:#fff;border-radius:14px;border:1px solid var(--line)}
+.stop{display:flex;gap:12px;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:#fff;margin-bottom:10px}
+.stop .no{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#fff;font-weight:800;display:grid;place-items:center;flex:none}
+.stop.done{border-color:#6ee7b7;background:#f0fdf9}
+.line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px dashed #e2e8f0}.line input{width:74px}
+#login{position:fixed;inset:0;background:linear-gradient(135deg,#bae6fd,#e0e7ff 55%,#fef9c3);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+#login .box{background:#fff;border-radius:24px;padding:28px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(14,165,233,.25)}
+@media(max-width:900px){
+ #app{flex-direction:column-reverse}#side{width:100%;flex-direction:row;overflow-x:auto;padding:6px;border-right:0;border-top:1px solid var(--line);padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+ .logo,.me{display:none}.nav{flex-direction:column;gap:2px;padding:6px 10px;font-size:11px;width:auto;flex:none}.nav .badge{position:absolute;top:0;right:2px;margin:0}
+ .top{padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top,0px))}#page{padding:14px}.g2,.g3{grid-template-columns:1fr}
+ .chatwrap{grid-template-columns:1fr;height:auto}.chatwrap .clist{max-height:170px}.conv{height:60vh}
+}
+</style>
+</head>
+<body>
+<div id="toasts"></div>
+
+<div id="login"><div class="box">
+  <div class="logo" style="padding:0 0 14px"><i>📦</i><div>Smart Warehouse<small>Quản lý kho thông minh</small></div></div>
+  <label>Tên của bạn</label><input id="lg_name" placeholder="VD: Lan">
+  <label>Mật khẩu</label><input id="lg_pw" type="password" placeholder="Mật khẩu quản lý hoặc nhân viên">
+  <div id="lg_err" class="alert bad" style="display:none;margin-top:10px"></div>
+  <button class="btn" style="width:100%;margin-top:16px" onclick="login()">Đăng nhập</button>
+</div></div>
+
+<div id="app">
+  <nav id="side">
+    <div class="logo"><i>📦</i><div>Smart Warehouse<small>Kho thông minh</small></div></div>
+    <button class="nav" data-p="orders"><span class="ic">🧾</span>Đơn hàng<span class="badge" id="b_orders" style="display:none"></span></button>
+    <button class="nav" data-p="route"><span class="ic">🧭</span>Lộ trình</button>
+    <button class="nav" data-p="stock"><span class="ic">📥</span>Nhập / Xuất kho</button>
+    <button class="nav" data-p="chat"><span class="ic">💬</span>Hội thoại Zalo<span class="badge" id="b_chat" style="display:none"></span></button>
+    <button class="nav" data-p="kpi"><span class="ic">📊</span>KPI</button>
+    <button class="nav" data-p="products"><span class="ic">🏷️</span>Sản phẩm &amp; kệ</button>
+    <button class="nav" data-p="integ"><span class="ic">🔌</span>Tích hợp</button>
+    <div class="me"><b id="me_name"></b><span id="me_role"></span> · <a href="#" onclick="logout();return false" style="color:var(--pri2)">Thoát</a></div>
+  </nav>
+  <div id="main">
+    <div class="top"><h1 id="title"></h1><span class="pill" id="zst">Zalo: ...</span></div>
+    <div id="page"></div>
+  </div>
+</div>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST={nhap:'Đơn nháp',can_xu_ly:'⚠ CẦN NHÂN VIÊN XỬ LÝ',moi:'Mới',da_nhan:'Đã có người tiếp nhận',da_duyet:'Đã duyệt · giữ hàng',dang_lay:'Đang lấy hàng',cho_xuat:'Chờ xuất kho',thieu_hang:'Chờ xử lý thiếu hàng',da_xuat:'Đã xuất kho',huy:'Đã hủy'};
+const SRC={zalo:'Zalo Bot',appsheet:'AppSheet',manual:'Nhập thủ công'};
+let me={}, page='orders', products=[], activeChat=null, lastMsg=0, lastMsgChat=0, routeData=null, routeIds=new Set(), ofilter='all';
+const stb=s=>`<span class="st s-${s}">${ST[s]||s}</span>`;
+async function api(p,m='GET',b){
+  const r=await fetch('/api/'+p,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.status===401){showLogin();throw new Error('login')}
+  if(!r.ok){const e=new Error(j.error||('Lỗi '+r.status));e.data=j;throw e}
+  return j;
+}
+const go=(fn)=>async(...a)=>{try{return await fn(...a)}catch(e){if(e.message!=='login')toast('❌ '+e.message,'#f43f5e')}};
+function toast(t,c='#0ea5e9',fn){const d=document.createElement('div');d.className='toast';d.style.borderColor=c;d.innerHTML=t;d.onclick=()=>{fn&&fn();d.remove()};$('#toasts').appendChild(d);setTimeout(()=>d.remove(),6000)}
+function modal(html){$('#mbox').innerHTML=html;$('#modal').classList.add('on')}
+function closeModal(){$('#modal').classList.remove('on')}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+/* ---------- đăng nhập ---------- */
+function showLogin(){$('#login').style.display='flex'}
+async function login(){
+  try{const r=await api('login','POST',{name:$('#lg_name').value,password:$('#lg_pw').value});$("#login").style.display="none";boot().then(setupAuto)}
+  catch(e){$('#lg_err').style.display='block';$('#lg_err').textContent=e.message}
+}
+$('#lg_pw').addEventListener('keydown',e=>e.key==='Enter'&&login());
+async function logout(){await api('logout','POST');location.reload()}
+async function boot(){
+  me=await api('me');if(!me.role){showLogin();return}
+  $('#login').style.display='none';$('#me_name').textContent=me.name;$('#me_role').textContent=me.role==='manager'?'Quản lý':'Nhân viên';
+  products=await api('products');
+  const h=location.hash.slice(1);nav(['orders','route','stock','chat','kpi','products','integ'].includes(h)?h:'orders');
+  tick();
+}
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>nav(b.dataset.p));
+const TITLES={orders:'Đơn hàng',route:'Lộ trình lấy hàng tối ưu',stock:'Nhập / Xuất kho (FIFO)',chat:'Hội thoại Zalo Bot',kpi:'KPI & Báo cáo',products:'Sản phẩm & vị trí kệ',integ:'Tích hợp Zalo & AppSheet'};
+function nav(p){page=p;location.hash=p;document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$('#title').textContent=TITLES[p];({orders:pOrders,route:pRoute,stock:pStock,chat:pChat,kpi:pKpi,products:pProducts,integ:pInteg})[p]()}
+/* ---------- vòng cập nhật (tin Zalo hiện song song) ---------- */
+async function tick(){
+  try{
+    const e=await api('events?since='+lastMsg);
+    if(lastMsg===0){lastMsg=e.max_id}
+    else{
+      e.messages.forEach(m=>{ if(m.direction==='in')toast(`💬 <b>${esc(m.sender)}</b><br>${esc(m.text.slice(0,90))}`,'#10b981',()=>{activeChat=m.chat_id;nav('chat')}) });
+      lastMsg=Math.max(lastMsg,e.max_id);
+      if(e.messages.length){ if(page==='chat')refreshChat(); if(page==='orders')pOrders(true) }
+    }
+    const b=$('#b_orders');b.style.display=e.need_staff?'':'none';b.textContent=e.need_staff;
+    const c=$('#b_chat');c.style.display=e.unread?'':'none';c.textContent=e.unread;
+    const z=$('#zst');z.className='pill '+(e.zalo_error?'bad':'ok');z.textContent=e.zalo_error?'Zalo lỗi: '+e.zalo_error.slice(0,40):'Zalo: '+(e.mode==='webhook'?'webhook':'đồng bộ 3 giây');
+  }catch(e){}
+  setTimeout(tick,3000);
+}
+/* ---------- ĐƠN HÀNG ---------- */
+const FILTERS=[['all','Tất cả'],['pool','Chờ tiếp nhận'],['can_xu_ly','⚠ Cần xử lý'],['mine','Của tôi'],['dang_lay','Đang lấy'],['thieu_hang','Thiếu hàng'],['cho_xuat','Chờ xuất kho'],['da_xuat','Đã xuất'],['huy','Đã hủy']];
+let ordersCache=[],loadCache={};
+const pOrders=go(async(quiet)=>{
+  if(page!=='orders')return;
+  const r=await api('orders');ordersCache=r.orders;loadCache=r.load;products=await api('products');
+  const f=o=>ofilter==='all'||(ofilter==='pool'&&!o.assignee&&['moi','nhap','can_xu_ly'].includes(o.status))||(ofilter==='mine'&&o.assignee===me.name)||o.status===ofilter;
+  const list=ordersCache.filter(f);
+  const sc=(o)=>ordersCache.filter(x=>x.status===o).length;
+  $('#page').innerHTML=`
+  <div class="row" style="margin-bottom:14px"><button class="btn" onclick="newOrder()">＋ Tạo đơn hàng thủ công</button>
+   <span class="mut small grow">Mới: <b>${sc('moi')}</b> · Cần xử lý: <b style="color:#be123c">${sc('can_xu_ly')}</b> · Đang lấy: <b>${sc('dang_lay')}</b> · Thiếu hàng: <b>${sc('thieu_hang')}</b> · Chờ xuất: <b>${sc('cho_xuat')}</b></span></div>
+  <div class="chips">${FILTERS.map(([k,v])=>`<button class="chip ${ofilter===k?'on':''}" onclick="ofilter='${k}';pOrders()">${v}</button>`).join('')}</div>
+  <div class="grid g4" style="grid-template-columns:repeat(auto-fill,minmax(290px,1fr))">${list.map(orderCard).join('')||'<div class="card mut">Chưa có đơn nào trong mục này.</div>'}</div>`;
+});
+function orderCard(o){
+  const its=o.items.slice(0,3).map(i=>`${esc(i.name||i.raw_name||'?')} × ${i.qty||'?'}`).join(', ')+(o.items.length>3?'…':'');
+  const free=!o.assignee&&!['da_xuat','huy'].includes(o.status);
+  return `<div class="card ocard" ${o.status==='can_xu_ly'?'style="border:2px solid #fda4af"':''}>
+   <div class="row"><h3 class="grow">${esc(o.code)} · ${esc(o.customer||'Khách lẻ')}</h3>${stb(o.status)}</div>
+   <div class="small mut">${SRC[o.source]||o.source} · ${o.created_at.slice(5,16)} ${o.assignee?'· 👤 <b>'+esc(o.assignee)+'</b>':''}</div>
+   <div>${its||'<span class="mut">Chưa có sản phẩm</span>'}</div>
+   ${o.reasons.length?`<div class="alert bad">⚠ ${o.reasons.map(esc).join('<br>⚠ ')}</div>`:''}
+   <div class="row">${free?`<button class="btn ok sm" onclick="act(${o.id},'claim')">🙋 TÔI NHẬN ĐƠN NÀY</button>`:''}
+   <button class="btn sec sm" onclick="openOrder(${o.id})">Chi tiết</button></div></div>`;
+}
+const act=go(async(id,a,extra={})=>{
+  try{const r=await api(`orders/${id}/action`,'POST',{action:a,...extra});if(r.warning)toast('⚠ '+r.warning,'#f59e0b');toast('✅ Đã cập nhật','#10b981');}
+  catch(e){
+    if(e.data&&e.data.need_force){if(confirm('Tồn khả dụng không đủ:\n'+e.data.detail.join('\n')+'\n\nVẫn duyệt?'))return act(id,a,{...extra,force:true});return}
+    throw e}
+  if(page==='orders'){pOrders();if($('#modal').classList.contains('on'))openOrder(id)} if(page==='route')pRoute(true); if(page==='stock')pStock();
+});
+async function openOrder(id){
+  const o=await api('orders/'+id);products=await api('products');
+  const edit=['nhap','can_xu_ly','moi','da_nhan'].includes(o.status);const mgr=me.role==='manager';
+  const rows=o.items.map((i,k)=>`<tr><td>${edit?`<input list="skus" class="isku" value="${esc(i.sku||'')}" placeholder="SKU" style="min-width:110px">`:esc(i.sku||'?')}</td><td>${esc(i.name||i.raw_name||'')}</td>
+   <td>${edit?`<input type="number" class="iqty" min="1" value="${i.qty||''}" style="width:80px">`:i.qty}</td><td>${i.hang?`H${i.hang}-T${i.tang}-V${i.vitri}`:'-'}</td><td>${i.stock!=null?i.stock-i.reserved:''}</td>
+   <td>${i.pick_state?`${i.picked} <span class="small mut">(${{du:'đủ',thieu:'thiếu',vuot:'vượt'}[i.pick_state]}${i.pick_reason?': '+esc(i.pick_reason):''})</span>`:'-'}</td><td>${i.exported||0}</td></tr>`).join('');
+  const b=[];
+  if(!o.assignee&&!['da_xuat','huy'].includes(o.status))b.push(`<button class="btn ok" onclick="act(${id},'claim')">🙋 Tôi nhận đơn này</button>`);
+  if(['nhap','can_xu_ly'].includes(o.status))b.push(`<button class="btn" onclick="saveItems(${id},true)">✔ Xác nhận tạo đơn</button>`);
+  if(edit)b.push(`<button class="btn sec" onclick="saveItems(${id},false)">💾 Lưu chỉnh sửa</button>`);
+  if(['moi','da_nhan'].includes(o.status))b.push(`<button class="btn sun" onclick="act(${id},'approve')">Duyệt &amp; giữ hàng</button>`);
+  if(['da_duyet','dang_lay'].includes(o.status))b.push(`<button class="btn" onclick="routeFor(${id})">🧭 Mở lộ trình lấy hàng</button>`);
+  if(o.status==='dang_lay')b.push(`<button class="btn ok" onclick="act(${id},'finish_pick')">Hoàn thành lấy hàng</button>`);
+  if(o.status==='cho_xuat')b.push(`<button class="btn ok" onclick="if(confirm('Trừ kho theo số lượng thực tế đã lấy?'))act(${id},'confirm_export')">📤 Xác nhận xuất kho</button>`);
+  if(o.status==='thieu_hang'&&mgr)b.push(`<button class="btn sun" onclick="act(${id},'short_decision',{decision:'partial'})">Giao một phần</button><button class="btn sec" onclick="act(${id},'short_decision',{decision:'wait'})">Chờ bổ sung</button><button class="btn bad" onclick="act(${id},'short_decision',{decision:'cancel_short'})">Hủy phần thiếu</button>`);
+  if(o.status==='thieu_hang'&&!mgr)b.push(`<span class="alert warn">Đơn thiếu hàng - chờ quản lý quyết định</span>`);
+  if(o.assignee&&(o.assignee===me.name||mgr))b.push(`<button class="btn sec" onclick="xfer(${id})">Chuyển cho người khác</button>`);
+  if(mgr&&o.assignee)b.push(`<button class="btn sec" onclick="act(${id},'release')">Thu hồi đơn</button>`);
+  if(mgr)b.push(`<button class="btn sec" onclick="xfer(${id},true)">Phân công</button>`);
+  if(!['da_xuat','huy'].includes(o.status))b.push(`<button class="btn bad" onclick="if(confirm('Hủy đơn?'))act(${id},'cancel')">Hủy đơn</button>`);
+  modal(`<div class="row"><h2 class="grow" style="margin:0">${esc(o.code)} ${stb(o.status)}</h2><button class="btn sec sm" onclick="closeModal()">Đóng</button></div>
+   <p class="mut small">${esc(o.customer||'')} ${esc(o.phone||'')} ${esc(o.address||'')} · Nguồn: ${SRC[o.source]} ${o.assignee?'· Phụ trách: <b>'+esc(o.assignee)+'</b>':''}</p>
+   ${o.raw_text?`<div class="card" style="background:#f8fafc"><div class="small mut">Nội dung gốc của khách</div>${esc(o.raw_text)}</div>`:''}
+   ${o.reasons.length?`<div class="alert bad" style="margin-top:10px">⚠ Lý do cần xử lý thủ công:<br>• ${o.reasons.map(esc).join('<br>• ')}</div>`:''}
+   <datalist id="skus">${products.map(p=>`<option value="${esc(p.sku)}">${esc(p.name)} (khả dụng ${p.available})</option>`).join('')}</datalist>
+   <div style="overflow:auto"><table id="itb"><tr><th>SKU</th><th>Sản phẩm</th><th>Đặt</th><th>Kệ</th><th>Khả dụng</th><th>Thực lấy</th><th>Đã xuất</th></tr>${rows}</table></div>
+   ${edit?`<button class="btn sec sm" style="margin-top:8px" onclick="addRow()">＋ Thêm dòng</button>`:''}
+   <div class="row" style="margin-top:14px">${b.join('')}</div>
+   <h4 style="margin:18px 0 6px">Lịch sử thao tác</h4><div class="small mut" style="max-height:140px;overflow:auto">${o.logs.map(l=>`${l.ts.slice(5,16)} · <b>${esc(l.who)}</b> · ${esc(l.action)} ${esc(l.detail||'')}`).join('<br>')}</div>`);
+}
+function addRow(){const t=$('#itb');const r=t.insertRow();r.innerHTML=`<td><input list="skus" class="isku" placeholder="SKU"></td><td></td><td><input type="number" class="iqty" min="1" style="width:80px"></td><td></td><td></td><td></td><td></td>`}
+const saveItems=go(async(id,confirmAfter)=>{
+  const sk=[...document.querySelectorAll('.isku')],q=[...document.querySelectorAll('.iqty')];
+  const items=sk.map((s,i)=>({sku:s.value.trim(),qty:q[i].value})).filter(x=>x.sku||x.qty);
+  await api(`orders/${id}/items`,'POST',{items});
+  if(confirmAfter)await act(id,'confirm');else{toast('✅ Đã lưu','#10b981');openOrder(id);pOrders()}
+});
+const xfer=go(async(id,assign)=>{const to=prompt(assign?'Phân công cho (tên nhân viên):':'Chuyển cho (tên nhân viên):');if(!to)return;await act(id,assign?'assign':'transfer',{to})});
+function newOrder(){
+  modal(`<div class="row"><h2 class="grow" style="margin:0">Tạo đơn hàng thủ công</h2><button class="btn sec sm" onclick="closeModal()">Đóng</button></div>
+  <div class="grid g2"><div><label>Tên khách hàng</label><input id="n_c"></div><div><label>Số điện thoại</label><input id="n_p" inputmode="tel"></div></div>
+  <label>Địa chỉ</label><input id="n_a"><label>Ghi chú</label><input id="n_n">
+  <datalist id="skus">${products.map(p=>`<option value="${esc(p.sku)}">${esc(p.name)}</option>`).join('')}</datalist>
+  <h4 style="margin:14px 0 4px">Sản phẩm <span class="small mut">(gõ SKU hoặc tên để gợi ý)</span></h4>
+  <div id="nlines"></div><button class="btn sec sm" onclick="nline()">＋ Thêm sản phẩm</button>
+  <p class="small mut">Nguồn: Nhập thủ công · Nhân viên: <b>${esc(me.name)}</b>. Tạo đơn không trừ kho; chỉ giữ hàng khi duyệt.</p>
+  <div class="row"><button class="btn sec" onclick="saveNew(true)">Lưu đơn nháp</button><button class="btn" onclick="saveNew(false)">Xác nhận đơn</button></div>`);nline();
+}
+function nline(){
+  const d=document.createElement('div');d.className='line';d.innerHTML=`<input list="skus" class="grow nsku" placeholder="SKU / tên" oninput="nhint(this)"><input type="number" min="1" class="nqty" placeholder="SL"><span class="small mut nh grow"></span>`;$('#nlines').appendChild(d)}
+function nhint(i){const v=i.value.trim().toLowerCase();const p=products.find(p=>p.sku.toLowerCase()===v||p.name.toLowerCase()===v);
+  if(p&&p.sku!==i.value)i.value=p.sku;i.parentNode.querySelector('.nh').innerHTML=p?`${esc(p.name)} · khả dụng <b>${p.available}</b> · kệ H${p.hang}-T${p.tang}-V${p.vitri}`:''}
+const saveNew=go(async(draft)=>{
+  const items=[...document.querySelectorAll('#nlines .line')].map(l=>({sku:l.querySelector('.nsku').value.trim(),qty:l.querySelector('.nqty').value})).filter(x=>x.sku);
+  await api('orders','POST',{customer:$('#n_c').value,phone:$('#n_p').value,address:$('#n_a').value,note:$('#n_n').value,items,draft});
+  closeModal();toast('✅ Đã tạo đơn','#10b981');pOrders();
+});
+/* ---------- LỘ TRÌNH ---------- */
+function routeFor(id){closeModal();routeIds=new Set([id]);nav('route');setTimeout(()=>calcRoute(),50)}
+const pRoute=go(async(keep)=>{
+  if(page!=='route')return;
+  products=await api('products');const r=await api('orders');const list=r.orders.filter(o=>['da_duyet','dang_lay','thieu_hang'].includes(o.status));
+  $('#page').innerHTML=`<div class="grid" style="grid-template-columns:minmax(240px,300px) 1fr;gap:16px;align-items:start" id="rgrid">
+   <div class="card"><div class="b">Chọn đơn cần lấy (gom nhiều đơn)</div><p class="small mut">Chỉ hiện đơn đã duyệt / đang lấy. Hệ thống tự sắp thứ tự điểm lấy để đi ngắn nhất, từ cửa vào đến cửa ra.</p>
+    ${list.map(o=>`<label style="display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px;color:var(--ink)"><input type="checkbox" style="width:auto" ${routeIds.has(o.id)?'checked':''} onchange="this.checked?routeIds.add(${o.id}):routeIds.delete(${o.id})"> <b>${esc(o.code)}</b> ${esc(o.customer||'')} ${stb(o.status)}</label>`).join('')||'<div class="mut">Chưa có đơn nào đã duyệt.</div>'}
+    <button class="btn" style="width:100%;margin-top:10px" onclick="calcRoute()">🧭 Tối ưu lộ trình</button></div>
+   <div id="rres"><div class="card mut">Chọn đơn rồi bấm “Tối ưu lộ trình”.</div></div></div>`;
+  if(window.innerWidth<900)$('#rgrid').style.gridTemplateColumns='1fr';
+  if(keep&&routeIds.size)calcRoute();
+});
+const calcRoute=go(async()=>{
+  if(!routeIds.size)throw new Error('Hãy chọn ít nhất 1 đơn');
+  routeData=await api('route','POST',{order_ids:[...routeIds]});drawRoute();
+});
+let viewMode='3d';
+function svg2d(d){
+  const W=(d.R-1)*d.aisle+4,H=(d.P+1)*d.pos+3,ox=2,oy=1.2;
+  let svg=`<svg class="rmap" viewBox="0 0 ${W} ${H+0.5}" preserveAspectRatio="xMidYMid meet" style="max-height:420px">`;
+  for(let h=1;h<=d.R;h++){const x=ox+(h-1)*d.aisle;svg+=`<rect x="${x-.45}" y="${oy+d.pos*.4}" width=".9" height="${d.pos*d.P+.4}" rx=".2" fill="#e0e7ff" stroke="#a5b4fc" stroke-width=".05"/><text x="${x}" y="${oy+d.pos*.25}" font-size=".55" text-anchor="middle" fill="#6366f1" font-weight="700">H${h}</text>`}
+  const P=d.path.map(p=>`${ox+p[0]},${oy+p[1]}`).join(' ');
+  svg+=`<polyline points="${P}" fill="none" stroke="#06b6d4" stroke-width=".18" stroke-linejoin="round" stroke-dasharray=".5 .25"/>`;
+  svg+=`<text x="${ox}" y="${oy-.35}" font-size=".6" text-anchor="middle" fill="#059669" font-weight="800">VÀO ▶</text><text x="${ox+(d.R-1)*d.aisle}" y="${oy+(d.P+1)*d.pos+.9}" font-size=".6" text-anchor="middle" fill="#e11d48" font-weight="800">▶ RA</text>`;
+  d.stops.forEach(s=>{svg+=`<circle cx="${ox+s.x}" cy="${oy+s.y}" r=".5" fill="#f59e0b" stroke="#fff" stroke-width=".08"/><text x="${ox+s.x}" y="${oy+s.y+.2}" font-size=".55" text-anchor="middle" fill="#fff" font-weight="800">${s.step}</text>`});
+  return svg+'</svg>';
+}
+function drawRoute(){
+  const d=routeData;stop3D();if(!window.THREE)viewMode='2d';
+  const fin=[...routeIds].map(id=>`<button class="btn ok sm" onclick="act(${id},'finish_pick')">Hoàn thành lấy hàng · đơn ${id}</button>`).join(' ');
+  $('#rres').innerHTML=`<div class="grid g4" style="margin-bottom:12px"><div class="kpi c1"><div class="v">${d.distance_m} m</div><div class="t">Quãng đường tối ưu</div></div><div class="kpi c4"><div class="v">${d.naive_m} m</div><div class="t">Nếu đi theo thứ tự dòng đơn</div></div><div class="kpi c3"><div class="v">−${d.saved_pct}%</div><div class="t">Tiết kiệm</div></div><div class="kpi c2"><div class="v">${d.est_min} phút</div><div class="t">Ước tính (đi bộ + lấy hàng, tầng cao mất thêm)</div></div></div>
+   ${d.warnings.map(w=>`<div class="alert warn" style="margin-bottom:8px">⚠ ${esc(w)}</div>`).join('')}
+   <div class="row" style="margin-bottom:8px"><button class="chip" id="vb3" onclick="setView('3d')">🎬 Kho 3D · picker đi bộ</button><button class="chip" id="vb2" onclick="setView('2d')">🗺 Bản đồ 2D</button>${window.THREE?'':'<span class="small mut">Không tải được thư viện 3D (cần mạng) - đang dùng bản đồ 2D</span>'}</div>
+   <div id="v3wrap"><div id="v3" style="position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#e9f6ff"><div id="v3info" style="position:absolute;left:10px;bottom:10px;max-width:340px;background:rgba(255,255,255,.93);border-radius:12px;padding:8px 10px;font-size:12px;pointer-events:none"></div></div>
+    <div class="row" style="margin:8px 0 12px"><button class="btn sm" id="v3play" onclick="V3&&V3.toggle()">⏸ Tạm dừng</button><button class="btn sec sm" onclick="V3&&V3.restart()">↺ Đi lại từ đầu</button>
+     <select style="width:auto" onchange="V3&&V3.setSpeed(+this.value)"><option value="1">Tốc độ 1×</option><option value="2">2×</option><option value="4">4×</option></select>
+     <select style="width:auto" onchange="V3&&V3.setCam(this.value)"><option value="over">Camera: toàn cảnh</option><option value="follow">Camera: theo picker</option><option value="top">Camera: nhìn từ trên xuống</option></select>
+     <span class="small mut">Kéo để xoay · cuộn/chụm để zoom</span></div></div>
+   <div id="v2wrap">${svg2d(d)}</div>
+   <h3>Thứ tự lấy hàng</h3><div id="stops"></div><div class="row">${fin}</div>`;
+  drawStops();setView(viewMode);
+}
+function setView(m){
+  viewMode=(m==='3d'&&window.THREE)?'3d':'2d';
+  $('#v3wrap').style.display=viewMode==='3d'?'':'none';$('#v2wrap').style.display=viewMode==='2d'?'':'none';
+  $('#vb3').classList.toggle('on',viewMode==='3d');$('#vb2').classList.toggle('on',viewMode==='2d');
+  if(viewMode==='3d'&&!V3)build3D();
+}
+function drawStops(){
+  const d=routeData;
+  $('#stops').innerHTML=d.stops.map(s=>{const done=s.lines.every(l=>l.pick_state);
+    return `<div class="stop ${done?'done':''}"><div class="no">${s.step}</div><div class="grow"><div class="b">Hàng ${s.hang} · Vị trí ${s.vitri}</div>
+    ${s.lines.map(l=>`<div class="line"><div class="grow"><b>${esc(l.name||l.sku)}</b> <span class="small mut">${esc(l.sku)} · Tầng ${l.tang} · ${esc(l.code)}</span><div class="small">Cần lấy: <b>${l.qty}</b> ${esc(l.unit||'')}</div>
+      ${l.lots&&l.lots.length?`<div class="small" style="color:#0369a1">📦 Lấy theo lô: ${l.lots.map(x=>`${esc(x.lot_code)} ×${x.take}`).join(', ')}</div>`:''}</div>
+      <input type="number" min="0" id="pk${l.item_id}" placeholder="Thực lấy" value="${l.pick_state?l.picked:''}"><select id="rs${l.item_id}"><option value="">Lý do (nếu thiếu)</option><option>Hết hàng</option><option>Sai vị trí</option><option>Hàng hỏng</option></select>
+      <button class="btn ${l.pick_state?'ok':''} sm" onclick="doPick(${l.item_id},${l.qty})">${l.pick_state?'✔ '+({du:'ĐÃ LẤY ĐỦ',thieu:'LẤY THIẾU',vuot:'VƯỢT'}[l.pick_state]):'Xác nhận'}</button></div>`).join('')}</div></div>`}).join('');
+}
+const doPick=go(async(item,qty)=>{
+  const v=$('#pk'+item).value;if(v==='')throw new Error('Hãy nhập số lượng thực tế đã lấy');
+  const o=routeData.stops.flatMap(s=>s.lines).find(l=>l.item_id===item);
+  await api(`orders/${o.order_id}/action`,'POST',{action:'start_pick'}).catch(()=>{});
+  const r=await api(`items/${item}/pick`,'POST',{picked:+v,reason:$('#rs'+item).value});
+  toast(r.state==='du'?'✅ ĐÃ LẤY ĐỦ':'⚠ LẤY THIẾU '+r.missing,r.state==='du'?'#10b981':'#f59e0b');
+  routeData=await api('route','POST',{order_ids:[...routeIds]});drawStops();      // chỉ cập nhật danh sách, không làm picker 3D đi lại
+});
+/* ---------- KHO 3D: picker đi bộ theo lộ trình ---------- */
+let V3=null;
+function stop3D(){if(V3){cancelAnimationFrame(V3.raf);try{V3.renderer.dispose()}catch(e){}V3=null}}
+function lbl(text,color,scale){const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');x.fillStyle=color;x.fillRect(6,10,116,44);x.fillStyle='#fff';x.font='bold 28px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(text,64,33);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));sp.scale.set(scale*2,scale,1);return sp}
+function skuColor(s){let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))%360;return new THREE.Color().setHSL(h/360,.6,.72)}
+function build3D(){
+  stop3D();const d=routeData,el=$('#v3');if(!el||!window.THREE||!d)return;
+  const T=Math.max(1,...products.map(p=>p.tang||1)),TH=.95,OFF=.8,W=(d.R-1)*d.aisle,D=(d.P+1)*d.pos;
+  const w=el.clientWidth||600,h=Math.round(Math.min(480,Math.max(300,w*.62)));el.style.height=h+'px';
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0xe9f6ff);
+  const cam=new THREE.PerspectiveCamera(45,w/h,.1,300);
+  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(w,h);
+  const dom=renderer.domElement;dom.style.display='block';dom.style.touchAction='none';el.insertBefore(dom,el.firstChild);
+  scene.add(new THREE.AmbientLight(0xffffff,.85));const sun=new THREE.DirectionalLight(0xffffff,.55);sun.position.set(W,30,-10);scene.add(sun);
+  const mesh=(g,col,x,y,z)=>{const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:col}));m.position.set(x,y,z);scene.add(m);return m};
+  mesh(new THREE.BoxGeometry(W+8,.1,D+6),0xf4f9ff,W/2+OFF/2,-.05,D/2);
+  mesh(new THREE.BoxGeometry(2.2,.04,1.4),0x34d399,OFF,.03,0);mesh(new THREE.BoxGeometry(2.2,.04,1.4),0xfb7185,W+OFF,.03,D);
+  let sp=lbl('VÀO','#10b981',1);sp.position.set(OFF,2.2,0);scene.add(sp);sp=lbl('RA','#f43f5e',1);sp.position.set(W+OFF,2.2,D);scene.add(sp);
+  for(let hh=1;hh<=d.R;hh++){const X=(hh-1)*d.aisle;
+    for(let t=1;t<=T;t++)mesh(new THREE.BoxGeometry(.9,.06,d.P*d.pos+.4),0x9aa9c0,X,(t-1)*TH+.12,(d.P+1)/2*d.pos);
+    for(let p=0;p<=d.P;p++){const z=(p+.5)*d.pos;for(const sx of[-.45,.45])mesh(new THREE.BoxGeometry(.06,T*TH+.2,.06),0x6366f1,X+sx,(T*TH+.2)/2,z)}
+    sp=lbl('H'+hh,'#6366f1',.8);sp.position.set(X,T*TH+.8,(d.P+1)/2*d.pos);scene.add(sp)}
+  const cells={};
+  products.forEach(p=>{if(p.hang>d.R||p.vitri>d.P)return;
+    const m=new THREE.Mesh(new THREE.BoxGeometry(.7,.55,d.pos*.72),new THREE.MeshLambertMaterial({color:skuColor(p.sku)}));
+    m.position.set((p.hang-1)*d.aisle,(p.tang-1)*TH+.15+.275,p.vitri*d.pos);scene.add(m);cells[p.hang+'-'+p.vitri+'-'+p.tang]=m});
+  const raw=d.path.map(p=>new THREE.Vector3(p[0]+OFF,0,p[1])),pts=[raw[0]];
+  raw.forEach(v=>{if(v.distanceTo(pts[pts.length-1])>1e-6)pts.push(v)});
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(v=>new THREE.Vector3(v.x,.06,v.z))),new THREE.LineBasicMaterial({color:0x06b6d4})));
+  const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+pts[i].distanceTo(pts[i-1]));const total=cum[cum.length-1]||1;
+  let last=0;const stopS=[];
+  d.stops.forEach(s=>{const tx=s.x+OFF,tz=s.y;let idx=-1;
+    for(let i=last;i<pts.length;i++)if(Math.abs(pts[i].x-tx)<1e-6&&Math.abs(pts[i].z-tz)<1e-6){idx=i;break}
+    if(idx<0){let b=1e9;for(let i=last;i<pts.length;i++){const dd=Math.hypot(pts[i].x-tx,pts[i].z-tz);if(dd<b){b=dd;idx=i}}}
+    last=idx;stopS.push(cum[idx]);const n=lbl(String(s.step),'#f59e0b',.8);n.position.set(tx,T*TH+.4,tz);scene.add(n)});
+  /* nhân vật picker */
+  const pk=new THREE.Group(),mat=c=>new THREE.MeshLambertMaterial({color:c});
+  const add=(g,c,x,y,z)=>{const m=new THREE.Mesh(g,mat(c));m.position.set(x,y,z);pk.add(m);return m};
+  add(new THREE.CylinderGeometry(.2,.25,.65,14),0xf59e0b,0,1,0);add(new THREE.SphereGeometry(.19,16,12),0xfcd34d,0,1.5,0);add(new THREE.CylinderGeometry(.2,.2,.07,14),0x0ea5e9,0,1.66,0);
+  const limb=(x,y,len,c)=>{const g=new THREE.Group();g.position.set(x,y,0);const m=new THREE.Mesh(new THREE.BoxGeometry(.12,len,.12),mat(c));m.position.y=-len/2;g.add(m);pk.add(g);return g};
+  const legL=limb(-.1,.68,.68,0x1e3a8a),legR=limb(.1,.68,.68,0x1e3a8a),armL=limb(-.3,1.3,.55,0xfcd34d),armR=limb(.3,1.3,.55,0xfcd34d);
+  const carry=add(new THREE.BoxGeometry(.32,.26,.32),0xc08457,0,1.05,.3);carry.visible=false;scene.add(pk);
+  /* camera */
+  const center=new THREE.Vector3(W/2+OFF,0,D/2),tg=center.clone(),R0=Math.max(W,D)*1.15+8,cm={th:Math.PI-.7,ph:.95,r:R0,mode:'over'};
+  const clampR=r=>Math.min(R0*2,Math.max(3,r));
+  const ptr=new Map();let pd=0;const pinch=()=>{const a=[...ptr.values()];return a.length<2?0:Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])};
+  dom.addEventListener('pointerdown',e=>{dom.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);pd=pinch()});
+  dom.addEventListener('pointermove',e=>{const o=ptr.get(e.pointerId);if(!o)return;
+    if(ptr.size===1){cm.th-=(e.clientX-o[0])*.008;cm.ph=Math.min(1.5,Math.max(.1,cm.ph-(e.clientY-o[1])*.006))}
+    ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===2){const nd=pinch();if(pd&&nd)cm.r=clampR(cm.r*pd/nd);pd=nd}});
+  ['pointerup','pointercancel'].forEach(ev=>dom.addEventListener(ev,e=>ptr.delete(e.pointerId)));
+  dom.addEventListener('wheel',e=>{e.preventDefault();cm.r=clampR(cm.r*(1+e.deltaY*.001))},{passive:false});
+  /* trạng thái chạy */
+  const st={s:0,k:0,pause:0,playing:true,speed:1,done:false},SPEED=2.0,info=$('#v3info'),playBtn=$('#v3play');
+  const cellsOf=s=>s.lines.map(l=>cells[s.hang+'-'+s.vitri+'-'+l.tang]).filter(Boolean);
+  const glow=(m,hex,k,sc)=>{m.material.emissive.setHex(hex);m.material.emissiveIntensity=k;m.scale.set(sc,sc,sc)};
+  const bar=()=>`<div style="height:5px;border-radius:9px;background:#e2e8f0;margin-top:6px"><div style="height:5px;border-radius:9px;width:${Math.round(st.s/total*100)}%;background:linear-gradient(90deg,#06b6d4,#6366f1)"></div></div>`;
+  const label=()=>{playBtn.textContent=st.done?'↺ Phát lại':st.playing?'⏸ Tạm dừng':'▶ Phát'};
+  function arrive(k){const s=d.stops[k],mt=Math.max(...s.lines.map(l=>l.tang));st.pause=1.1+.7*(mt-1);cellsOf(s).forEach(m=>glow(m,0xf59e0b,1,1.12));
+    info.innerHTML=`<b>Bước ${s.step}/${d.stops.length}</b> · Hàng ${s.hang}, vị trí ${s.vitri}<br>`+s.lines.map(l=>`${esc(l.name||l.sku)} × <b>${l.qty}</b> · tầng ${l.tang}`).join('<br>')+bar()}
+  function leave(k){const s=d.stops[k];cellsOf(s).forEach(m=>glow(m,0x10b981,.6,1));carry.visible=true}
+  function restart(){st.s=0;st.k=0;st.pause=0;st.done=false;st.playing=true;carry.visible=false;Object.values(cells).forEach(m=>glow(m,0x000000,0,1));info.innerHTML='Picker vào kho từ cửa <b>VÀO</b>…'+bar();label()}
+  function resize(){const w2=el.clientWidth;if(!w2)return;const h2=Math.round(Math.min(480,Math.max(300,w2*.62)));el.style.height=h2+'px';renderer.setSize(w2,h2);cam.aspect=w2/h2;cam.updateProjectionMatrix()}
+  let prev=performance.now(),ang=0;
+  function frame(now){
+    V3.raf=requestAnimationFrame(frame);
+    if(!document.body.contains(el)){stop3D();return}
+    const dt=Math.min(.05,(now-prev)/1000);prev=now;if(el.offsetParent===null)return;
+    let moving=false;
+    if(st.playing&&!st.done){
+      if(st.pause>0){st.pause-=dt*st.speed;if(st.pause<=0){st.pause=0;leave(st.k-1)}}
+      else{moving=true;st.s=Math.min(total,st.s+SPEED*st.speed*dt);
+        if(st.k<d.stops.length&&st.s>=stopS[st.k]-1e-6){st.s=stopS[st.k];arrive(st.k);st.k++;moving=false}
+        else if(st.s>=total){st.done=true;st.playing=false;moving=false;info.innerHTML=`✅ <b>Đã lấy xong và ra cửa RA</b><br>Quãng đường ${d.distance_m} m · ${d.stops.length} điểm lấy`+bar();label()}}
+    }
+    let i=1;while(i<cum.length-1&&cum[i]<st.s)i++;
+    const a=pts[i-1],b=pts[i],seg=cum[i]-cum[i-1]||1,f=Math.min(1,Math.max(0,(st.s-cum[i-1])/seg));
+    pk.position.set(a.x+(b.x-a.x)*f,0,a.z+(b.z-a.z)*f);
+    const want=st.pause>0?-Math.PI/2:Math.atan2(b.x-a.x,b.z-a.z);let df=want-ang;df=Math.atan2(Math.sin(df),Math.cos(df));ang+=df*.2;pk.rotation.y=ang;
+    const sw=moving?Math.sin(now/110)*.7:0;legL.rotation.x=sw;legR.rotation.x=-sw;
+    const reach=st.pause>0?-1.3+Math.sin(now/180)*.15:0;armL.rotation.x=reach||-sw*.8;armR.rotation.x=reach||sw*.8;
+    const goal=cm.mode==='follow'?new THREE.Vector3(pk.position.x,1,pk.position.z):center;tg.lerp(goal,.08);
+    cam.position.set(tg.x+cm.r*Math.sin(cm.ph)*Math.sin(cm.th),tg.y+cm.r*Math.cos(cm.ph),tg.z+cm.r*Math.sin(cm.ph)*Math.cos(cm.th));cam.lookAt(tg);
+    renderer.render(scene,cam);
+  }
+  V3={renderer,raf:0,resize,
+    toggle(){if(st.done)restart();else{st.playing=!st.playing;label()}},restart,
+    setSpeed(v){st.speed=v},
+    setCam(m){cm.mode=m;if(m==='over'){cm.ph=.95;cm.th=Math.PI-.7;cm.r=R0}if(m==='top'){cm.ph=.12;cm.th=Math.PI;cm.r=R0*.95}if(m==='follow'){cm.ph=1.0;cm.r=Math.min(cm.r,9)}}};
+  restart();V3.raf=requestAnimationFrame(frame);
+}
+window.addEventListener('resize',()=>{V3&&V3.resize()});
+/* ---------- HỘI THOẠI ZALO ---------- */
+const pChat=go(async()=>{
+  $('#page').innerHTML=`<div class="chatwrap"><div class="card clist" id="clist"></div>
+   <div class="card conv"><div class="row" style="padding:12px;border-bottom:1px solid var(--line)"><b class="grow" id="chead">Chọn một cuộc trò chuyện</b><button class="btn sec sm" id="cto" style="display:none" onclick="chatToOrder()">＋ Tạo đơn từ hội thoại</button></div>
+    <div class="msgs" id="msgs"><div class="mut" style="margin:auto">Tin nhắn từ Zalo Bot sẽ hiện ở đây.</div></div>
+    <div class="send"><input id="stext" placeholder="Trả lời khách (gửi thẳng về Zalo)..." onkeydown="if(event.key==='Enter')sendMsg()"><button class="btn" onclick="sendMsg()">Gửi</button></div></div>
+   <div class="card" id="zk" style="overflow:auto"></div></div>`;
+  await refreshChats();if(activeChat)openChat(activeChat);zaloKpi();
+});
+async function zaloKpi(){const k=(await api('kpi')).zalo;if(page!=='chat')return;
+  const it=[['Tin nhận',k.msg_in],['Tin gửi',k.msg_out],['Cuộc trò chuyện',k.chats],['Đơn từ Zalo',k.orders],['AI đọc được',k.ai_ok],['Cần nhân viên',k.need_staff],['Đã xử lý thủ công',k.manual_done],['Chờ xác nhận',k.waiting],['Tin gửi lỗi',k.failed],['Tỷ lệ AI đọc được',k.ai_rate+'%']];
+  $('#zk').innerHTML=`<div class="b" style="margin-bottom:8px">KPI Zalo Bot (7 ngày)</div>`+it.map(([a,b])=>`<div class="row" style="padding:6px 0;border-bottom:1px solid #eef6ff"><span class="grow small mut">${a}</span><b>${b}</b></div>`).join('')}
+async function refreshChats(){const cs=await api('chats');if(page!=='chat')return;
+  $('#clist').innerHTML=cs.map(c=>`<div class="citem ${c.id===activeChat?'on':''}" onclick="openChat('${esc(c.id)}')"><div class="av">${esc((c.name||'?')[0].toUpperCase())}</div><div class="grow"><div class="n">${esc(c.name)}</div><div class="l">${c.last_dir==='out'?'Bạn: ':''}${esc(c.last)}</div></div>${c.unread?`<span class="badge">${c.unread}</span>`:''}</div>`).join('')||'<div class="mut small" style="padding:10px">Chưa có cuộc trò chuyện. Khi khách nhắn tin cho Bot, nó sẽ hiện tại đây.</div>'}
+function refreshChat(){refreshChats();if(activeChat)loadMsgs(false)}
+async function openChat(id){activeChat=id;lastMsgChat=0;$('#msgs').innerHTML='';$('#cto').style.display='';const c=(await api('chats')).find(x=>x.id===id);$('#chead').textContent=c?c.name:id;await loadMsgs(true);refreshChats()}
+const loadMsgs=go(async()=>{
+  if(!activeChat)return;const ms=await api(`chats/${encodeURIComponent(activeChat)}/messages?after=${lastMsgChat}`);const box=$('#msgs');if(!box)return;
+  const atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<80||lastMsgChat===0;
+  ms.forEach(m=>{lastMsgChat=Math.max(lastMsgChat,m.id);const d=document.createElement('div');d.className='bub '+(m.direction==='in'?'in':'out');
+    let ai='';const a=m.analysis;
+    if(m.direction==='in'&&a&&a.intent){ if(a.status==='ok')ai=`<div class="ai">🤖 AI đọc được: ${a.items.map(i=>`${esc(i.raw)} → <b>${esc(i.sku)} × ${i.qty}</b>`).join('; ')}<div class="row" style="margin-top:6px"><button class="btn ok sm" onclick="openOrder(${m.order_id})">Xác nhận tạo đơn</button><button class="btn sec sm" onclick="openOrder(${m.order_id})">Chỉnh sửa</button></div></div>`;
+      else ai=`<div class="ai flag">⚠ <b>CẦN NHÂN VIÊN XỬ LÝ</b><br>${(a.reasons||[]).map(esc).join('<br>')}<div class="row" style="margin-top:6px"><button class="btn bad sm" onclick="openOrder(${m.order_id})">Nhận xử lý / chỉnh sửa</button></div></div>`}
+    d.innerHTML=`${esc(m.text)}${ai}<div class="meta"><span>${m.ts.slice(5,16)}</span>${m.direction==='out'?`<span>${{sent:'✓ đã gửi',failed:'✗ gửi lỗi',sending:'…'}[m.status]||m.status} · ${esc(m.sender||'')}</span>`:''}<a href="#" style="color:inherit" onclick="navigator.clipboard.writeText(this.closest('.bub').firstChild.textContent);return false">sao chép</a></div>`;box.appendChild(d)});
+  if(atEnd)box.scrollTop=box.scrollHeight;
+});
+const sendMsg=go(async()=>{const t=$('#stext').value.trim();if(!t||!activeChat)return;$('#stext').value='';
+  try{await api(`chats/${encodeURIComponent(activeChat)}/send`,'POST',{text:t})}catch(e){toast('❌ Gửi lỗi: '+e.message,'#f43f5e')} loadMsgs();refreshChats()});
+const chatToOrder=go(async()=>{const r=await api(`chats/${encodeURIComponent(activeChat)}/to-order`,'POST');openOrder(r.id)});
+/* ---------- KPI ---------- */
+let ktab='general',kr={};
+const bars=(a,days,col)=>{const m=Math.max(1,...a);return `<div class="bars">${a.map((v,i)=>`<div>${v}<span style="height:${v/m*80}px;background:${col}"></span>${days[i].slice(8)}</div>`).join('')}</div>`};
+const donut=(parts)=>{const t=parts.reduce((s,p)=>s+p[1],0)||1;let a=0;const g=parts.map(p=>{const s=a;a+=p[1]/t*100;return `${p[2]} ${s}% ${a}%`}).join(',');
+  return `<div class="row"><div style="width:110px;height:110px;border-radius:50%;background:conic-gradient(${g||'#e2e8f0 0 100%'});-webkit-mask:radial-gradient(circle 32px,transparent 98%,#000);mask:radial-gradient(circle 32px,transparent 98%,#000)"></div><div class="small">${parts.map(p=>`<div><span style="color:${p[2]}">●</span> ${p[0]}: <b>${p[1]}</b></div>`).join('')}</div></div>`};
+const K=(t,v,c)=>`<div class="kpi ${c}"><div class="v">${v}</div><div class="t">${t}</div></div>`;
+const pKpi=go(async()=>{
+  const to=new Date(Date.now()+7*3600e3).toISOString().slice(0,10);if(!kr.to){kr.to=to;kr.from=new Date(Date.now()+7*3600e3-6*864e5).toISOString().slice(0,10)}
+  const d=await api(`kpi?from=${kr.from}&to=${kr.to}`);const g=d.general,z=d.zalo,a=d.appsheet;let body='';
+  if(ktab==='general'){const s=g.status;body=`<div class="grid g4">${K('Tổng đơn',g.total,'c1')}${K('Mới / Nháp',(s.moi||0)+(s.nhap||0),'c2')}${K('Cần xử lý thủ công',s.can_xu_ly||0,'c5')}${K('Đang lấy hàng',s.dang_lay||0,'c4')}${K('Thiếu hàng',s.thieu_hang||0,'c6')}${K('Chờ xuất kho',s.cho_xuat||0,'c2')}${K('Đã xuất kho',s.da_xuat||0,'c3')}${K('Tỷ lệ hoàn thành',g.completion+'%','c3')}${K('TG xử lý TB (phút)',g.handle_avg_min,'c1')}${K('SKU hết hàng khả dụng',g.stock_issue,'c5')}</div>
+   <div class="grid g2" style="margin-top:14px"><div class="card"><div class="b">Trạng thái đơn</div>${donut(Object.entries(s).map(([k,v],i)=>[ST[k]||k,v,['#0ea5e9','#6366f1','#f43f5e','#f59e0b','#10b981','#ec4899','#06b6d4','#8b5cf6','#94a3b8'][i%9]]))}</div>
+   <div class="card"><div class="b">Nguồn đơn (không cộng trùng)</div>${donut(Object.entries(g.source).map(([k,v],i)=>[SRC[k]||k,v,['#0ea5e9','#f59e0b','#10b981'][i%3]]))}</div>
+   <div class="card"><div class="b">Đơn tiếp nhận theo ngày</div>${bars(g.trend_orders,d.days,'#38bdf8')}</div><div class="card"><div class="b">Đơn đã xuất kho theo ngày</div>${bars(g.trend_done,d.days,'#34d399')}</div></div>`}
+  if(ktab==='zalo')body=`<div class="grid g4">${K('Tin nhắn nhận',z.msg_in,'c1')}${K('Tin nhắn đã gửi',z.msg_out,'c2')}${K('Cuộc trò chuyện',z.chats,'c3')}${K('Đơn từ Zalo',z.orders,'c4')}${K('AI phân tích thành công',z.ai_ok,'c3')}${K('Cần nhân viên xử lý',z.need_staff,'c5')}${K('Đã xử lý thủ công',z.manual_done,'c6')}${K('Chờ xác nhận',z.waiting,'c2')}${K('Đơn tạo thành công',z.created,'c3')}${K('Tin gửi thất bại',z.failed,'c5')}${K('Tỷ lệ AI đọc được',z.ai_rate+'%','c1')}${K('TG xử lý thủ công TB (phút)',z.handle_avg_min,'c4')}</div>
+   <div class="grid g2" style="margin-top:14px"><div class="card"><div class="b">Tin nhắn nhận theo ngày</div>${bars(z.s_in,d.days,'#38bdf8')}</div><div class="card"><div class="b">Đơn từ Zalo theo ngày</div>${bars(z.s_orders,d.days,'#fbbf24')}</div>
+   <div class="card"><div class="b">AI đọc được / không đọc được</div>${donut([['AI đọc được',z.ai_ok,'#10b981'],['Cần nhân viên',z.need_staff,'#f43f5e']])}</div><div class="card"><div class="b">Đơn cần nhân viên can thiệp theo ngày</div>${bars(z.s_flag,d.days,'#fb7185')}</div></div>`;
+  if(ktab==='appsheet')body=`<div class="grid g4">${K('Tổng bản ghi nhận',a.records,'c1')}${K('Đơn hàng nhận',a.orders,'c2')}${K('Sản phẩm trong kho',a.products,'c3')}${K('Bản ghi mới',a.new,'c4')}${K('Bản ghi trùng (bỏ qua)',a.dup,'c6')}${K('Bản ghi lỗi',a.failed_records,'c5')}${K('Đồng bộ thành công',a.syncs_ok,'c3')}${K('Đồng bộ thất bại',a.syncs_fail,'c5')}${K('Tỷ lệ thành công',a.success_rate+'%','c1')}${K('Đồng bộ gần nhất',a.last_sync?a.last_sync.slice(5,16):'—','c2')}</div>
+   <div class="grid g2" style="margin-top:14px"><div class="card"><div class="b">Bản ghi theo ngày</div>${bars(a.s_records,d.days,'#a78bfa')}</div><div class="card"><div class="b">Đơn từ AppSheet theo ngày</div>${bars(a.s_orders,d.days,'#38bdf8')}</div></div>`;
+  if(ktab==='staff')body=`<div class="card" style="overflow:auto"><table><tr><th>Nhân viên</th><th>Đang phụ trách</th><th>Nhận hôm nay</th><th>Đang lấy</th><th>Đã xuất</th><th>Cần xử lý TC</th><th>SP cần lấy</th><th>SP đã lấy</th><th>Lấy thiếu</th><th>Chính xác</th><th>TG TB (phút)</th></tr>
+   ${d.staff.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${s.active}</td><td>${s.today}</td><td>${s.picking}</td><td>${s.done}</td><td>${s.need_manual}</td><td>${s.items_need}</td><td>${s.items_got}</td><td>${s.items_short}</td><td>${s.accuracy}%</td><td>${s.avg_min}</td></tr>`).join('')||'<tr><td colspan=11 class="mut">Chưa có dữ liệu</td></tr>'}</table></div>`;
+  $('#page').innerHTML=`<div class="row" style="margin-bottom:14px"><div class="chips grow" style="margin:0">${[['general','Tổng quan'],['zalo','Zalo Bot'],['appsheet','AppSheet'],['staff','Nhân viên & Picker']].map(([k,v])=>`<button class="chip ${ktab===k?'on':''}" onclick="ktab='${k}';pKpi()">${v}</button>`).join('')}</div>
+   <input type="date" value="${kr.from}" style="width:150px" onchange="kr.from=this.value;pKpi()"><input type="date" value="${kr.to}" style="width:150px" onchange="kr.to=this.value;pKpi()"><button class="btn sec sm" onclick="setDays(0)">Hôm nay</button><button class="btn sec sm" onclick="setDays(6)">7 ngày</button><button class="btn sec sm" onclick="setDays(29)">30 ngày</button></div>${body}`;
+});
+function setDays(n){const t=Date.now()+7*3600e3;kr.to=new Date(t).toISOString().slice(0,10);kr.from=new Date(t-n*864e5).toISOString().slice(0,10);pKpi()}
+/* ---------- NHẬP / XUẤT KHO (FIFO · FEFO) ---------- */
+let stab='in';
+const pStock=go(async()=>{
+  if(page!=='stock')return;
+  products=await api('products');const L=await api('lots'),mgr=me.role==='manager';
+  const exp=L.lots.filter(l=>l.state==='hethan'&&l.remaining>0),soon=L.lots.filter(l=>l.state==='sap'&&l.remaining>0);
+  const head=`<div class="grid g4" style="margin-bottom:14px">${K('Lô đã hết hạn còn hàng',exp.length,'c5')}${K('Lô sắp hết hạn (≤'+L.warn_days+' ngày)',soon.length,'c4')}${K('SKU hết hàng khả dụng',L.low.length,'c6')}${K('SKU có tồn không theo lô',L.untracked.length,'c2')}</div>
+   <div class="row" style="margin-bottom:14px"><div class="chips grow" style="margin:0">${[['in','📥 Nhập kho'],['out','📤 Xuất kho'],['lots','📦 Tồn theo lô'],['moves','🕘 Lịch sử']].map(([k,v])=>`<button class="chip ${stab===k?'on':''}" onclick="stab='${k}';pStock()">${v}</button>`).join('')}</div>
+   <select style="width:auto" ${mgr?'':'disabled'} onchange="setFifo(this.value)"><option value="fifo" ${L.mode==='fifo'?'selected':''}>FIFO · nhập trước xuất trước</option><option value="fefo" ${L.mode==='fefo'?'selected':''}>FEFO · hết hạn trước xuất trước</option></select></div>`;
+  const dl=`<datalist id="skus">${products.map(p=>`<option value="${esc(p.sku)}">${esc(p.name)}</option>`).join('')}</datalist>`;
+  let body='';
+  if(stab==='in'){
+    const mv=(await api('stock/moves')).filter(m=>m.type==='in').slice(0,15);
+    body=`<div class="grid" style="grid-template-columns:minmax(260px,380px) 1fr;gap:16px;align-items:start" id="sgrid"><div class="card"><div class="b">Phiếu nhập kho</div>${dl}
+     <label>SKU</label><input id="s_sku" list="skus" oninput="inHint()"><div class="small mut" id="s_h" style="margin-top:4px"></div>
+     <div class="grid g2"><div><label>Số lượng nhập</label><input id="s_qty" type="number" min="1"></div><div><label>Mã lô (để trống = tự tạo)</label><input id="s_lot"></div></div>
+     <div class="grid g2"><div><label>Hạn sử dụng</label><input id="s_exp" type="date"></div><div><label>Ngày nhập (mặc định hôm nay)</label><input id="s_rec" type="date"></div></div>
+     <label>Ghi chú / nhà cung cấp</label><input id="s_note"><button class="btn ok" style="margin-top:12px;width:100%" onclick="doIn()">Nhập kho</button>
+     <p class="small mut">Mỗi lần nhập tạo một lô riêng. Khi xuất, hệ thống tự chọn lô theo ${L.mode==='fefo'?'hạn sử dụng gần nhất':'ngày nhập cũ nhất'}.</p></div>
+     <div class="card" style="overflow:auto"><div class="b">Nhập gần đây</div><table><tr><th>Thời gian</th><th>SKU</th><th>Lô</th><th>SL</th><th>Người nhập</th></tr>${mv.map(m=>`<tr><td>${m.ts.slice(5,16)}</td><td><b>${esc(m.sku)}</b> <span class="small mut">${esc(m.name||'')}</span></td><td>${esc(m.lot_code)}</td><td>+${m.qty}</td><td>${esc(m.by||'')}</td></tr>`).join('')||'<tr><td colspan=5 class="mut">Chưa nhập lô nào.</td></tr>'}</table></div></div>`;
+  }
+  if(stab==='out'){
+    const os=(await api('orders')).orders.filter(o=>o.status==='cho_xuat');
+    const blocks=await Promise.all(os.map(async o=>{
+      const lines=await Promise.all(o.items.filter(i=>i.sku&&i.picked>0).map(async i=>{const p=await api(`stock/preview?sku=${encodeURIComponent(i.sku)}&qty=${i.picked}`);
+        return `<div class="line"><div class="grow"><b>${esc(i.name||i.sku)}</b> · thực lấy <b>${i.picked}</b> / đặt ${i.qty}</div><div class="small" style="color:#0369a1">${p.plan.map(x=>`${esc(x.lot_code)} ×${x.take}`).join(', ')||'—'}${p.no_lot?` · ${p.no_lot} không theo lô`:''}</div></div>`}));
+      return `<div class="card" style="margin-bottom:10px"><div class="row"><b class="grow">${esc(o.code)} · ${esc(o.customer||'')}</b>${stb(o.status)}<button class="btn ok sm" onclick="if(confirm('Trừ kho theo số lượng thực tế đã lấy?'))act(${o.id},'confirm_export')">📤 Xác nhận xuất kho</button></div>${lines.join('')}</div>`}));
+    body=`<div class="grid" style="grid-template-columns:1fr minmax(260px,380px);gap:16px;align-items:start" id="sgrid"><div><div class="b" style="margin-bottom:8px">Đơn chờ xuất kho (đã lấy xong)</div>${blocks.join('')||'<div class="card mut">Không có đơn nào chờ xuất kho.</div>'}</div>
+     <div class="card"><div class="b">Xuất kho thủ công</div><p class="small mut" style="margin:4px 0 0">Dùng cho hao hụt, hàng hỏng, xuất nội bộ. Chỉ xuất được phần khả dụng (không lấy phần đang giữ cho đơn).</p>${dl}
+     <label>SKU</label><input id="o_sku" list="skus" oninput="outPrev()"><div class="grid g2"><div><label>Số lượng</label><input id="o_qty" type="number" min="1" oninput="outPrev()"></div><div><label>Lý do</label><input id="o_note" placeholder="vd: hàng hỏng"></div></div>
+     <div id="o_prev" class="small" style="margin-top:8px"></div><button class="btn bad" style="margin-top:10px;width:100%" onclick="doOut()">Xuất kho</button></div></div>`;
+  }
+  if(stab==='lots'){
+    const stt={ok:['Còn hạn','s-da_xuat'],sap:['Sắp hết hạn','s-dang_lay'],hethan:['ĐÃ HẾT HẠN','s-can_xu_ly'],het:['Đã hết','s-huy']};
+    body=`<div class="card" style="overflow:auto"><table><tr><th>SKU</th><th>Lô</th><th>Ngày nhập</th><th>HSD</th><th>Còn / Nhập</th><th>Trạng thái</th><th>Thứ tự xuất</th><th></th></tr>
+     ${L.lots.filter(l=>l.remaining>0||l.state!=='het').map(l=>`<tr><td><b>${esc(l.sku)}</b> <span class="small mut">${esc(l.name)}</span></td><td>${esc(l.lot_code)}</td><td>${l.received_at.slice(0,10)}</td><td>${l.expiry||'—'}${l.days_left!=null&&l.remaining>0?` <span class="small mut">(${l.days_left<0?'quá '+(-l.days_left):'còn '+l.days_left} ngày)</span>`:''}</td><td><b>${l.remaining}</b> / ${l.qty}</td><td><span class="st ${stt[l.state][1]}">${stt[l.state][0]}</span></td><td>${l.rank?'<b>#'+l.rank+'</b>':'—'}</td>
+     <td>${l.state==='hethan'&&l.remaining>0&&mgr?`<button class="btn bad sm" onclick="disposeLot(${l.id},'${esc(l.sku)}',${l.remaining})">Xuất hủy</button>`:''}</td></tr>`).join('')||'<tr><td colspan=8 class="mut">Chưa có lô nào. Hãy nhập kho để tạo lô.</td></tr>'}</table>
+     ${L.untracked.length?`<p class="small mut">Tồn không theo lô (nhập tay ở mục Sản phẩm): ${L.untracked.map(p=>`${esc(p.sku)} (${p.untracked})`).join(', ')}. Phần này được xuất sau cùng.</p>`:''}</div>`;
+  }
+  if(stab==='moves'){
+    const mv=await api('stock/moves');
+    body=`<div class="card" style="overflow:auto"><table><tr><th>Thời gian</th><th>Loại</th><th>SKU</th><th>Lô</th><th>SL</th><th>Đơn</th><th>Người</th><th>Ghi chú</th></tr>${mv.map(m=>`<tr><td>${m.ts.slice(5,16)}</td><td><span class="st ${m.type==='in'?'s-da_xuat':'s-thieu_hang'}">${m.type==='in'?'NHẬP':'XUẤT'}</span></td><td><b>${esc(m.sku)}</b> <span class="small mut">${esc(m.name||'')}</span></td><td>${esc(m.lot_code||'')}</td><td>${m.type==='in'?'+':'−'}${m.qty}</td><td>${m.order_id||''}</td><td>${esc(m.by||'')}</td><td class="small">${esc(m.note||'')}</td></tr>`).join('')||'<tr><td colspan=8 class="mut">Chưa có giao dịch.</td></tr>'}</table></div>`;
+  }
+  $('#page').innerHTML=head+body;
+  const g=$('#sgrid');if(g&&window.innerWidth<900)g.style.gridTemplateColumns='1fr';
+});
+const setFifo=go(async v=>{await api('settings','POST',{fifo_mode:v});toast('✅ Đã đổi sang '+v.toUpperCase(),'#10b981');pStock()});
+function inHint(){const p=products.find(x=>x.sku===$('#s_sku').value.trim().toUpperCase());$('#s_h').innerHTML=p?`${esc(p.name)} · tồn hiện tại <b>${p.stock}</b> · kệ H${p.hang}-T${p.tang}-V${p.vitri}`:''}
+const doIn=go(async()=>{const r=await api('stock/in','POST',{sku:$('#s_sku').value,qty:$('#s_qty').value,lot_code:$('#s_lot').value,expiry:$('#s_exp').value,received_at:$('#s_rec').value,note:$('#s_note').value});toast('✅ Đã nhập lô '+r.lot,'#10b981');pStock()});
+let opT=null;
+function outPrev(){clearTimeout(opT);opT=setTimeout(go(async()=>{const sku=$('#o_sku').value.trim(),q=+$('#o_qty').value;const box=$('#o_prev');if(!box)return;if(!sku||!q){box.innerHTML='';return}
+  const p=await api(`stock/preview?sku=${encodeURIComponent(sku)}&qty=${q}`);
+  box.innerHTML=`<b>${esc(p.product.name)}</b> · khả dụng ${p.available}<br>Sẽ lấy theo ${p.mode.toUpperCase()}: ${p.plan.map(x=>`<b>${esc(x.lot_code)}</b> ×${x.take}`).join(', ')||'—'}${p.no_lot?` · <span style="color:#c2410c">${p.no_lot} không có lô</span>`:''}${q>p.available?'<div class="alert bad" style="margin-top:6px">Vượt tồn khả dụng</div>':''}`}),300)}
+const doOut=go(async()=>{const r=await api('stock/out','POST',{sku:$('#o_sku').value,qty:$('#o_qty').value,note:$('#o_note').value});toast('✅ Đã xuất: '+r.plan.map(x=>x.lot_code+' ×'+x.take).join(', '),'#10b981');pStock()});
+const disposeLot=go(async(id,sku,rem)=>{const n=prompt('Lý do xuất hủy lô hết hạn:','Hết hạn sử dụng');if(!n)return;await api('stock/out','POST',{sku,qty:rem,lot_id:id,note:n});toast('✅ Đã xuất hủy','#10b981');pStock()});
+/* ---------- SẢN PHẨM ---------- */
+const pProducts=go(async()=>{
+  products=await api('products');const mgr=me.role==='manager';
+  $('#page').innerHTML=`<div class="grid" style="grid-template-columns:1fr ${mgr?'320px':''};gap:16px;align-items:start"><div class="card" style="overflow:auto">
+   <table><tr><th>SKU</th><th>Tên</th><th>Tên gọi khác</th><th>Tồn</th><th>Giữ</th><th>Khả dụng</th><th>Kệ</th>${mgr?'<th></th>':''}</tr>
+   ${products.map(p=>`<tr><td><b>${esc(p.sku)}</b></td><td>${esc(p.name)}</td><td class="small mut">${esc(p.alias)}</td><td>${p.stock}</td><td>${p.reserved}</td><td><b style="color:${p.available<=0?'#e11d48':'#059669'}">${p.available}</b></td><td>H${p.hang}-T${p.tang}-V${p.vitri}</td>${mgr?`<td><button class="btn sec sm" onclick='editP(${JSON.stringify(p).replace(/'/g,"&#39;")})'>Sửa</button></td>`:''}</tr>`).join('')||'<tr><td colspan=8 class="mut">Chưa có sản phẩm. Hãy thêm sản phẩm để AI đối chiếu SKU và tính lộ trình.</td></tr>'}</table></div>
+   ${mgr?`<div class="card"><div class="b">Thêm / sửa sản phẩm</div><label>SKU</label><input id="p_sku"><label>Tên sản phẩm</label><input id="p_name"><label>Tên gọi khác (cách nhau dấu phẩy, để AI nhận diện)</label><input id="p_alias" placeholder="vd: hop a, banh quy">
+   <div class="grid g2"><div><label>Đơn vị</label><input id="p_unit"></div><div><label>Tồn kho</label><input id="p_stock" type="number" value="0"></div></div>
+   <div class="grid g3"><div><label>Hàng</label><input id="p_h" type="number" value="1" min="1"></div><div><label>Tầng</label><input id="p_t" type="number" value="1" min="1"></div><div><label>Vị trí</label><input id="p_v" type="number" value="1" min="1"></div></div>
+   <div class="row" style="margin-top:12px"><button class="btn" onclick="saveP()">Lưu</button><button class="btn sec" onclick="demoP()">Nạp 18 SP mẫu</button></div></div>`:''}</div>`;
+});
+const editP=p=>{$('#p_sku').value=p.sku;$('#p_name').value=p.name;$('#p_alias').value=p.alias;$('#p_unit').value=p.unit;$('#p_stock').value=p.stock;$('#p_h').value=p.hang;$('#p_t').value=p.tang;$('#p_v').value=p.vitri;scrollTo(0,0)};
+const saveP=go(async()=>{await api('products','POST',{sku:$('#p_sku').value,name:$('#p_name').value,alias:$('#p_alias').value,unit:$('#p_unit').value,stock:$('#p_stock').value,hang:$('#p_h').value,tang:$('#p_t').value,vitri:$('#p_v').value});toast('✅ Đã lưu','#10b981');pProducts()});
+const demoP=go(async()=>{if(!confirm('Nạp dữ liệu MẪU (chỉ dùng thử, chỉ chạy được khi kho chưa có sản phẩm)?'))return;await api('products/demo','POST');pProducts()});
+/* ---------- TÍCH HỢP ---------- */
+const pInteg=go(async()=>{
+  const s=await api('settings'),mgr=me.role==='manager',dis=mgr?'':'disabled';const logs=await api('appsheet/logs');
+  const v=k=>esc(s[k]||'');
+  $('#page').innerHTML=`<div class="grid g2" style="align-items:start">
+  <div class="card"><h3 style="margin-top:0">💬 Zalo Bot</h3>
+   <label>Bot Token ${s.zalo_token_set?'<span class="pill ok">đã lưu</span>':''}</label><input id="z_tok" type="password" ${dis} placeholder="${s.zalo_token_set?'•••• (để trống = giữ nguyên)':'Dán Bot Token'}">
+   <label>Secret Token cho webhook (8–256 ký tự) ${s.zalo_secret_set?'<span class="pill ok">đã lưu</span>':''}</label><input id="z_sec" type="password" ${dis} placeholder="${s.zalo_secret_set?'•••• (để trống = giữ nguyên)':'Tự đặt một chuỗi bí mật'}">
+   <label>Cách nhận tin nhắn</label><select id="z_mode" ${dis}><option value="polling" ${s.zalo_mode!=='webhook'?'selected':''}>Đồng bộ định kỳ 3 giây (dễ, dùng khi web đang mở)</option><option value="webhook" ${s.zalo_mode==='webhook'?'selected':''}>Webhook (tức thì, khuyên dùng khi chạy thật)</option></select>
+   <div class="row" style="margin-top:12px"><button class="btn" ${dis} onclick="saveZ()">Lưu</button><button class="btn sec" ${dis} onclick="zTest()">Kiểm tra kết nối</button><button class="btn sec" ${dis} onclick="zHook()">Đăng ký webhook</button><button class="btn sec" ${dis} onclick="zUnhook()">Hủy webhook</button></div>
+   <div id="z_out" style="margin-top:10px"></div><hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+   <b>Gửi tin nhắn thử</b><div class="row" style="margin-top:6px"><input id="zt_id" class="grow" placeholder="chat_id (xem ở mục Hội thoại)" ${dis}><input id="zt_tx" class="grow" placeholder="Nội dung" ${dis}><button class="btn sec" ${dis} onclick="zSend()">Gửi</button></div>
+   <p class="small mut">Webhook URL của bạn: <b>${location.origin.replace('http://','https://')}/api/zalo/webhook</b>. Zalo không cho dùng cùng lúc webhook và getUpdates, nên chọn một cách.</p></div>
+  <div class="card"><h3 style="margin-top:0">📗 AppSheet</h3>
+   <label>App ID</label><input id="a_app" ${dis} value="${v('as_app_id')}"><label>Application Access Key ${s.as_key_set?'<span class="pill ok">đã lưu</span>':''}</label><input id="a_key" type="password" ${dis} placeholder="${s.as_key_set?'•••• (để trống = giữ nguyên)':'Dán Access Key'}">
+   <div class="grid g3"><div><label>Tên bảng đơn hàng</label><input id="a_tb" ${dis} value="${v('as_orders_table')||'Orders'}"></div><div><label>Cột mã đơn</label><input id="a_c1" ${dis} value="${v('as_col_code')||'MaDon'}"></div><div><label>Cột khách hàng</label><input id="a_c2" ${dis} value="${v('as_col_customer')||'KhachHang'}"></div>
+   <div><label>Cột SĐT</label><input id="a_c3" ${dis} value="${v('as_col_phone')||'SDT'}"></div><div><label>Cột địa chỉ</label><input id="a_c4" ${dis} value="${v('as_col_address')||'DiaChi'}"></div><div><label>Cột SKU</label><input id="a_c5" ${dis} value="${v('as_col_sku')||'SKU'}"></div></div>
+   <div class="grid g2"><div><label>Cột số lượng</label><input id="a_c6" ${dis} value="${v('as_col_qty')||'SoLuong'}"></div><div><label>Tự đồng bộ mỗi (phút, 0 = tắt)</label><input id="a_auto" type="number" min="0" ${dis} value="${v('as_auto_min')||0}"></div></div>
+   <div class="row" style="margin-top:12px"><button class="btn" ${dis} onclick="saveA()">Lưu</button><button class="btn sec" ${dis} onclick="aTest()">Kiểm tra kết nối</button><button class="btn ok" onclick="aSync()">🔄 Đồng bộ ngay</button></div>
+   <div id="a_out" style="margin-top:10px"></div>
+   <b>Dòng thời gian đồng bộ</b><div class="small" style="max-height:200px;overflow:auto;margin-top:6px">${logs.map(l=>`<div style="padding:4px 0;border-bottom:1px solid #eef6ff"><span class="mut">${l.ts.slice(5,16)}</span> <span class="st ${l.result==='fail'?'s-can_xu_ly':l.result==='dup'?'s-nhap':'s-da_xuat'}">${l.result}</span> ${esc(l.ref)} ${esc(l.detail||'')}</div>`).join('')||'<span class="mut">Chưa đồng bộ lần nào.</span>'}</div></div>
+  <div class="card"><h3 style="margin-top:0">📐 Kích thước kho (tính quãng đường)</h3><div class="grid g2"><div><label>Khoảng cách giữa 2 hàng kệ (m)</label><input id="g_a" type="number" step="0.1" ${dis} value="${v('aisle_m')||2.5}"></div><div><label>Khoảng cách giữa 2 vị trí liền nhau (m)</label><input id="g_p" type="number" step="0.1" ${dis} value="${v('pos_m')||1.2}"></div></div>
+   <button class="btn" style="margin-top:12px" ${dis} onclick="saveG()">Lưu</button></div></div>`;
+});
+const out=(id,ok,t)=>$(id).innerHTML=`<div class="alert ${ok?'ok':'bad'}">${t}</div>`;
+const saveZ=go(async()=>{await api('settings','POST',{zalo_token:$('#z_tok').value,zalo_secret:$('#z_sec').value,zalo_mode:$('#z_mode').value});out('#z_out',1,'Đã lưu cấu hình Zalo');pInteg()});
+const zTest=go(async()=>{try{const r=await api('zalo/test','POST');out('#z_out',1,'✅ Kết nối được: '+esc(JSON.stringify(r.bot)))}catch(e){out('#z_out',0,'❌ '+esc(e.message))}});
+const zHook=go(async()=>{try{const r=await api('zalo/webhook/register','POST',{});out('#z_out',1,'✅ Đã đăng ký webhook: '+esc(r.url))}catch(e){out('#z_out',0,'❌ '+esc(e.message))}});
+const zUnhook=go(async()=>{try{await api('zalo/webhook/delete','POST');out('#z_out',1,'Đã hủy webhook, chuyển sang đồng bộ 3 giây')}catch(e){out('#z_out',0,'❌ '+esc(e.message))}});
+const zSend=go(async()=>{try{await api('zalo/send-test','POST',{chat_id:$('#zt_id').value.trim(),text:$('#zt_tx').value});out('#z_out',1,'✅ Đã gửi')}catch(e){out('#z_out',0,'❌ '+esc(e.message))}});
+const saveA=go(async()=>{await api('settings','POST',{as_app_id:$('#a_app').value,as_key:$('#a_key').value,as_orders_table:$('#a_tb').value,as_col_code:$('#a_c1').value,as_col_customer:$('#a_c2').value,as_col_phone:$('#a_c3').value,as_col_address:$('#a_c4').value,as_col_sku:$('#a_c5').value,as_col_qty:$('#a_c6').value,as_auto_min:$('#a_auto').value});out('#a_out',1,'Đã lưu cấu hình AppSheet');setupAuto()});
+const aTest=go(async()=>{try{const r=await api('appsheet/test','POST');out('#a_out',1,`✅ Kết nối được, bảng có ${r.rows} dòng`)}catch(e){out('#a_out',0,'❌ '+esc(e.message))}});
+const aSync=go(async(quiet)=>{try{const r=await api('appsheet/sync','POST');const t=`Đơn mới: ${r.new} · Trùng bỏ qua: ${r.dup} · Lỗi: ${r.fail} (đọc ${r.total_rows} dòng)`;if(!quiet&&page==='integ'){out('#a_out',1,'✅ '+t);pInteg()}else if(r.new)toast('📗 AppSheet: '+t,'#8b5cf6')}catch(e){if(!quiet)out('#a_out',0,'❌ '+esc(e.message))}});
+const saveG=go(async()=>{await api('settings','POST',{aisle_m:$('#g_a').value,pos_m:$('#g_p').value});toast('✅ Đã lưu','#10b981')});
+let autoT=null;async function setupAuto(){clearInterval(autoT);try{const s=await api('settings');const m=+s.as_auto_min||0;if(m>0)autoT=setInterval(()=>aSync(true),m*60000)}catch(e){}}
+window.addEventListener('load',()=>{boot().then(setupAuto)});
+</script>
+</body>
+</html>
